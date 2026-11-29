@@ -1,0 +1,20 @@
+--- a/ltchiptool/soc/ambz/util/ambztool.py
++++ b/ltchiptool/soc/ambz/util/ambztool.py
+@@ -368,6 +368,8 @@
+         self.pop_timeout()
+ 
+         if (address >> 24) == 0x08:
++            # ROM ACK precedes its UART reset/flush; let that finish before SET_BAUD.
++            sleep(0.25)
+             # back to ROM download mode baudrate
+             self.set_baudrate(AMBZ_ROM_BAUDRATE)
+             # change it again
+@@ -463,6 +465,8 @@
+         else:
+             warning(f"Expected message not found: {resp!r}")
+ 
++        # UARTIMG_Download banner precedes receiver initialization in this ROM.
++        sleep(0.25)
+         self.set_baudrate(AMBZ_ROM_BAUDRATE)
+         self.loud_handshake()
+         if prev_baudrate != AMBZ_ROM_BAUDRATE:

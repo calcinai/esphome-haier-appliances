@@ -1,0 +1,99 @@
+{
+  "verified_date": "2026-11-29",
+  "method": "Visual panel labels and indicator states correlated with Home Assistant state-change history; no remote setting commands sent.",
+  "models": {
+    "201c51890c31c308311100218001534700000000000000000000000000000040": {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "programme_labels": {
+        "1": "Everyday",
+        "2": "Heavy",
+        "3": "Delicate",
+        "4": "Easy Iron",
+        "5": "Bulky",
+        "6": "Sports",
+        "7": "Wool",
+        "8": "Sheets",
+        "9": "Towels",
+        "10": "Cool Air",
+        "11": "Time Dry",
+        "12": "Rack Dry",
+        "13": "Freshen",
+        "20": "Jeans",
+        "25": "Ultra Delicate",
+        "26": "Outdoor",
+        "27": "Soft Toys",
+        "28": "Warm Up"
+      },
+      "dryness_labels": {
+        "1": "Damp",
+        "2": "Damp / Dry",
+        "3": "Dry",
+        "4": "Dry / Extra Dry",
+        "5": "Extra Dry"
+      },
+      "numeric_field_overrides": {
+        "Delay Start Remaining": {
+          "scale": 0.016666666666666666,
+          "unit_of_measurement": "h",
+          "accuracy_decimals": 2
+        }
+      },
+      "delay_evidence": [
+        {
+          "panel": "15 min",
+          "old_ha_hours": 7.5,
+          "raw_value": 15,
+          "correct_hours": 0.25
+        },
+        {
+          "panel": "30 min",
+          "old_ha_hours": 15,
+          "raw_value": 30,
+          "correct_hours": 0.5
+        },
+        {
+          "panel": "12 h",
+          "old_ha_hours": 360,
+          "raw_value": 720,
+          "correct_hours": 12
+        }
+      ],
+      "dryness_reference": "https://www.fisherpaykel.com/download/user-guide/Laundry/Dry/Dryers/428174C-heat-pump-dryer-user-guide-DH8060C-DH9060C.pdf",
+      "dryness_reference_pages": [
+        14,
+        15,
+        21
+      ],
+      "limits": [
+        "Dryness levels 2/3/4 correlate with Easy Iron/Everyday/Heavy defaults and dual indicator lights; endpoint names follow the documented five-level order.",
+        "Read-only delay scaling overrides the vendor dictionary. Command 5D04 write encoding is not established by these observations.",
+        "Timed-programme dryness remains unknown when the appliance reports a value absent from its vendor enum."
+      ]
+    },
+    "201c51890c31c308050100218001530000000000000000000000000000000040": {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "programme_labels": {
+        "3": "Drum Clean",
+        "4": "Quick 15",
+        "5": "Rinse",
+        "6": "Spin",
+        "10": "Cottons",
+        "17": "Wool",
+        "19": "Quick 30",
+        "20": "Heavy",
+        "21": "Sports",
+        "23": "Everyday",
+        "24": "Delicate",
+        "49": "Allergy",
+        "58": "Towels",
+        "60": "Easy Iron",
+        "61": "Bulky"
+      }
+    }
+  },
+  "limits": [
+    "Video metadata is rounded to seconds; programme order, stable names and independent duration changes were used together.",
+    "Extra Care browsing itself changes reported programme codes; readback does not prove the effect of a remote write.",
+    "Only panel-observed programmes are offered by the controls; other reported values remain available in diagnostic raw-code sensors."
+  ]
+}

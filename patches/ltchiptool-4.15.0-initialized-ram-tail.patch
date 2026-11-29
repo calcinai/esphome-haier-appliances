@@ -1,0 +1,25 @@
+--- a/ltchiptool/soc/ambz/binary.py
++++ b/ltchiptool/soc/ambz/binary.py
+@@ -16,6 +16,13 @@
+     f.write(inttole32(end - start))
+     f.write(inttole32(start))
+     f.write(b"\xff" * 16)
++
++
++def trim_ram_image(data: bytes, initialized_length: int) -> bytes:
++    """Trim trailing BSS zeros without truncating header-declared initialized RAM."""
++    if not 0 <= initialized_length <= len(data):
++        raise ValueError("Initialized RAM length exceeds the raw image")
++    return data.rstrip(b"\x00").ljust(initialized_length, b"\x00")
+ 
+ 
+ def check_xip_binary(
+@@ -88,7 +95,7 @@
+             return output.group_get()
+ 
+         # read and trim RAM image
+-        ram = readbin(ram).rstrip(b"\x00")
++        ram = trim_ram_image(readbin(ram), ram_end - ram_start)
+         # read XIP image
+         xip = readbin(xip)
+         # align images to 4 bytes

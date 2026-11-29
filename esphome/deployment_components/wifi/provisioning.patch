@@ -1,0 +1,268 @@
+--- a/wifi/__init__.py
++++ b/wifi/__init__.py
+@@ -697,7 +697,15 @@
+     return value
+ 
+ 
++def _require_pinned_version(config):
++    from esphome.const import __version__
++    if __version__ != "2026.11.1":
++        raise cv.Invalid("The local Wi-Fi provisioning extension requires ESPHome 2026.11.1 exactly")
++    return config
++
++
+ CONFIG_SCHEMA = cv.All(
++    _require_pinned_version,
+     cv.Schema(
+         {
+             cv.GenerateID(): cv.declare_id(WiFiComponent),
+--- a/wifi/wifi_component.cpp
++++ b/wifi/wifi_component.cpp
+@@ -752,6 +752,15 @@
+     sta.set_password(save.password);
+     this->set_sta(sta);
+   }
++#ifdef WIFI_AP_HAS_PORTAL
++  // Start unpaired setup before a station scan; stopping an in-flight Realtek
++  // scan leaves its scan-running flag set and subsequent AP scans never start.
++  if (this->boot_ap_provisioning_) {
++    this->boot_ap_provisioning_ = false;
++    this->request_ap_provisioning(true);
++    return;
++  }
++#endif
+ #ifdef USE_WIFI_LEASE_CACHE
+   // After the saved credentials: set_sta() clears the cache, and the lease belongs to that same network
+   this->load_lease_settings_();
+@@ -1194,6 +1203,113 @@
+   this->wifi_mode_({}, false);
+ }
+ 
++// Local DH8060C1 extension. Only the runtime STA list is moved; pref_ and
++// persisted credentials are unchanged. A power cycle therefore cancels setup.
++bool WiFiComponent::request_ap_provisioning(bool start) {
++#ifdef WIFI_AP_HAS_PORTAL
++  if (!this->has_ap() || this->is_disabled() || (start && this->is_provisioning_closed_()))
++    return false;
++  // Leave enough time for the appliance UART acknowledgement at 9600 baud.
++  // Repeated requests replace the pending transition; no credentials are written.
++  const uint32_t requested_at = millis();
++  this->set_timeout("haier_ap_provisioning", 50, [this, start, requested_at]() {
++    this->apply_ap_provisioning_request_(start, requested_at);
++  });
++  return true;
++#else
++  return false;
++#endif
++}
++
++void WiFiComponent::apply_ap_provisioning_request_(bool start, uint32_t requested_at) {
++  // Revoke commissioning immediately; radio shutdown can wait for the scan.
++  if (!start)
++    this->end_ap_portal_();
++#ifdef USE_RTL87XX
++  // Stopping Realtek during a scan can strand scan->running and block future scans.
++  // Wait for its callback instead of freeing scan data that the SDK still owns.
++  if (this->wifi_scan_in_progress_()) {
++    if (start && millis() - requested_at >= 10000) {
++      ESP_LOGW(TAG, "WiFi scan did not finish; setup transition cancelled");
++      if (this->ap_setup_ && !this->is_ap_portal_active_())
++        this->request_ap_provisioning(false);
++      return;
++    }
++    const uint32_t retry_delay = millis() - requested_at >= 10000 ? 1000 : 100;
++    this->set_timeout("haier_ap_provisioning", retry_delay, [this, start, requested_at]() {
++      this->apply_ap_provisioning_request_(start, requested_at);
++    });
++    return;
++  }
++#endif
++  const bool success = start ? this->begin_ap_provisioning() : this->end_ap_provisioning();
++  if (!success)
++    ESP_LOGW(TAG, "Requested AP provisioning transition failed; previous network restored");
++}
++
++bool WiFiComponent::begin_ap_provisioning() {
++#ifdef WIFI_AP_HAS_PORTAL
++  if (!this->has_ap() || this->is_disabled() || this->is_provisioning_closed_())
++    return false;
++  if (this->explicit_ap_provisioning_) {
++    // A newer start may replace a scan-delayed stop after its portal was revoked.
++    if (this->ap_setup_ && !this->is_ap_portal_active_())
++      this->start_ap_portal_();
++    return this->ap_setup_;
++  }
++
++  this->provisioning_selected_backup_ = this->selected_sta_index_;
++  this->provisioning_sta_backup_ = std::move(this->sta_);
++  this->explicit_ap_provisioning_ = true;
++  this->clear_sta();
++  this->disable();
++  this->connected_ = false;
++  this->state_ = WIFI_COMPONENT_STATE_OFF;
++  this->setup_ap_config_();
++  if (!this->ap_setup_) {
++    this->end_ap_provisioning();  // Restore the old runtime networks after failure.
++    return false;
++  }
++  this->start_portal_scan_();
++  this->start_ap_portal_();
++  return true;
++#else
++  return false;
++#endif
++}
++
++bool WiFiComponent::end_ap_provisioning() {
++  this->cancel_timeout("haier_ap_window");
++  this->ap_provisioning_window_armed_ = false;
++  if (!this->explicit_ap_provisioning_) {
++    // Also permit cancelling the ordinary first-boot/fallback portal.
++    if (this->ap_setup_) {
++      this->disable_ap_();
++      if (!this->has_sta()) {
++        this->wifi_mode_(false, false);
++        this->state_ = WIFI_COMPONENT_STATE_OFF;
++      }
++    }
++    return true;
++  }
++  this->disable_ap_();
++  this->sta_ = std::move(this->provisioning_sta_backup_);
++  this->selected_sta_index_ = this->provisioning_selected_backup_;
++  this->explicit_ap_provisioning_ = false;
++  this->retry_phase_ = WiFiRetryPhase::INITIAL_CONNECT;
++  this->num_retried_ = 0;
++  this->state_ = WIFI_COMPONENT_STATE_OFF;
++  this->set_last_connected_(App.get_loop_component_start_time());
++  if (this->has_sta()) {
++    this->wifi_sta_pre_setup_();
++    this->apply_radio_settings_();
++    this->start_initial_connection_();
++  } else {
++    this->wifi_mode_(false, false);
++  }
++  return true;
++}
++
+ void WiFiComponent::set_ap(const WiFiAP &ap) {
+   this->ap_ = ap;
+   this->has_ap_ = true;
+@@ -1278,6 +1394,12 @@
+   this->pref_.save(&save);
+   // ensure it's written immediately
+   global_preferences->sync();
++#ifdef USE_WIFI_AP
++  // A portal save deliberately replaces the saved network, so cancel must not
++  // restore the old runtime network after new credentials have been accepted.
++  this->provisioning_sta_backup_.clear();
++  this->explicit_ap_provisioning_ = false;
++#endif
+ 
+   WiFiAP sta{};
+   sta.set_ssid(ssid);
+@@ -2467,6 +2589,22 @@
+ 
+ // global_web_server needs no null check: codegen always instantiates WebServer when
+ // USE_WEBSERVER_CAPTIVE is defined, and the constructor assigns the global.
++// A physical setup request (or an unprovisioned boot) opens only a bounded window.
++// Repeated calls while it is open do not extend the deadline.
++void WiFiComponent::arm_ap_provisioning_window_() {
++#ifdef USE_WIFI_AP
++  if (this->ap_provisioning_window_armed_)
++    return;
++  this->ap_provisioning_window_armed_ = true;
++  this->set_timeout("haier_ap_window", 600000, [this]() {
++    this->ap_provisioning_window_armed_ = false;
++    ESP_LOGI(TAG, "WiFi setup window expired");
++    this->end_ap_portal_();
++    this->request_ap_provisioning(false);
++  });
++#endif
++}
++
+ void WiFiComponent::start_ap_portal_() {
+   // Only behind an AP that came up; a fallback AP (networks and an ap_timeout) is retried by loop()
+   if (!this->ap_setup_)
+@@ -2483,6 +2621,8 @@
+ #ifdef USE_WIFI_AP_WISP_PORTAL
+   this->apply_ap_dns_();  // point the clients at the portal; a failed refresh takes the AP down for loop() to retry
+ #endif
++  if (this->is_ap_portal_active_())
++    this->arm_ap_provisioning_window_();
+ }
+ 
+ #ifdef USE_WIFI_AP
+@@ -2498,6 +2638,10 @@
+ #endif
+ 
+ void WiFiComponent::end_ap_portal_() {
++#ifdef USE_WIFI_AP
++  this->cancel_timeout("haier_ap_window");
++  this->ap_provisioning_window_armed_ = false;
++#endif
+ #ifdef USE_CAPTIVE_PORTAL
+   if (this->is_captive_portal_active_())
+     captive_portal::global_captive_portal->end();
+--- a/wifi/wifi_component.h
++++ b/wifi/wifi_component.h
+@@ -497,6 +497,11 @@
+   void set_ap(const WiFiAP &ap);
+   WiFiAP get_ap() { return this->ap_; }
+   void set_ap_timeout(uint32_t ap_timeout) { ap_timeout_ = ap_timeout; }
++  // Local DH8060C1 extension: enter/cancel AP setup without altering saved credentials.
++  bool request_ap_provisioning(bool start);
++  void set_boot_ap_provisioning(bool start) { this->boot_ap_provisioning_ = start; }
++  bool begin_ap_provisioning();
++  bool end_ap_provisioning();
+ #endif  // USE_WIFI_AP
+ 
+ #ifdef USE_WIFI_DPP
+@@ -872,6 +877,9 @@
+   }
+   void update_connected_state_() { this->connected_ = this->is_connected_(); }
+   bool wifi_scan_start_(bool passive);
++#ifdef USE_RTL87XX
++  bool wifi_scan_in_progress_() const;
++#endif
+ 
+ #ifdef USE_WIFI_AP
+   bool wifi_ap_ip_config_(const optional<ManualIP> &manual_ip);
+@@ -905,6 +913,10 @@
+   /// captive_portal or the web_server AP mode is serving a user on the access point
+   bool is_ap_portal_active_();
+   void start_ap_portal_();
++  void arm_ap_provisioning_window_();
++#ifdef USE_WIFI_AP
++  void apply_ap_provisioning_request_(bool start, uint32_t requested_at);
++#endif
+   void end_ap_portal_();
+ #ifdef USE_WIFI_AP
+   /// Scan alongside the AP so the portal can list networks, when there is no station to try
+@@ -996,6 +1008,13 @@
+ 
+   // Large/pointer-aligned members first
+   FixedVector<WiFiAP> sta_;
++#ifdef USE_WIFI_AP
++  FixedVector<WiFiAP> provisioning_sta_backup_;
++  int8_t provisioning_selected_backup_{-1};
++  bool boot_ap_provisioning_{false};
++  bool explicit_ap_provisioning_{false};
++  bool ap_provisioning_window_armed_{false};
++#endif
+   std::vector<WiFiSTAPriority> sta_priorities_;
+   // Guarded by ScanResultsLock (see below this class)
+   wifi_scan_vector_t<WiFiScanResult> scan_result_;
+--- a/wifi/wifi_component_libretiny.cpp
++++ b/wifi/wifi_component_libretiny.cpp
+@@ -725,6 +725,10 @@
+       return WiFiSTAConnectStatus::IDLE;
+   }
+ }
++#ifdef USE_RTL87XX
++bool WiFiComponent::wifi_scan_in_progress_() const { return WiFi.scanComplete() == WIFI_SCAN_RUNNING; }
++#endif
++
+ bool WiFiComponent::wifi_scan_start_(bool passive) {
+   // enable STA
+   if (!this->wifi_mode_(true, {}))

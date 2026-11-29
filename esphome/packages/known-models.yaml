@@ -1,0 +1,1912 @@
+# Model profiles checked against research/models and panel evidence. Exact live TypeID required.
+haier_appliance:
+  profiles:
+  - type_id: 201c51890c31c308311100218001534700000000000000000000000000000040
+    model: Fisher & Paykel DH8060C1 dryer
+    numeric_fields:
+    - name: Running Mode Code
+      offset: 1
+      shift: 1
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 1
+      value_map:
+        1: 1
+        0: 2
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Dry Cycle Code
+      offset: 2
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+        6: 6
+        7: 7
+        8: 8
+        9: 9
+        10: 10
+        11: 11
+        12: 12
+        13: 13
+        14: 14
+        15: 15
+        16: 16
+        17: 17
+        18: 18
+        19: 19
+        20: 20
+        21: 21
+        22: 22
+        23: 23
+        24: 24
+        25: 25
+        26: 26
+        27: 27
+        28: 28
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Delay Start Remaining
+      offset: 4
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      scale: 0.016666666666666666
+      unit_of_measurement: h
+      device_class: duration
+      accuracy_decimals: 2
+    - name: Time Remaining
+      offset: 6
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+    - name: Remaining Dry Time
+      offset: 8
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+    - name: Dry Level Code
+      offset: 10
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Temperature Level Code
+      offset: 11
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 1
+        1: 2
+        2: 3
+        3: 4
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Remaining Wrinkle Free Time
+      offset: 12
+      status_commands:
+      - 27905
+      - 32001
+      scale: 0.5
+      unit_of_measurement: h
+      device_class: duration
+      accuracy_decimals: 1
+    - name: Dry Reminder Code
+      offset: 13
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Screen Brightness Level Code
+      offset: 15
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 1
+        1: 2
+        2: 3
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Dry Cycle State Code
+      offset: 16
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Dry Phase Code
+      offset: 17
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+        6: 6
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Remaining Standby Time
+      offset: 18
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: WiFi Signal Raw
+      offset: 21
+      status_commands:
+      - 27905
+      - 32001
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Humidity ADC Raw
+      offset: 24
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Output Temperature
+      offset: 26
+      status_commands:
+      - 27905
+      - 32001
+      unit_of_measurement: °C
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+    - name: Input Temperature
+      offset: 27
+      status_commands:
+      - 27905
+      - 32001
+      unit_of_measurement: °C
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+    - name: Temperature 2
+      offset: 28
+      status_commands:
+      - 27905
+      - 32001
+      unit_of_measurement: °C
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+    - name: Temperature 3
+      offset: 29
+      status_commands:
+      - 27905
+      - 32001
+      unit_of_measurement: °C
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+    - name: Cycle Energy
+      offset: 30
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      scale: 0.01
+      unit_of_measurement: kWh
+      device_class: energy
+      accuracy_decimals: 2
+      state_class: total_increasing
+    - name: Total Dry Cycles
+      offset: 32
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      accuracy_decimals: 0
+      state_class: total_increasing
+    - name: Total Energy
+      offset: 34
+      byte_count: 4
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 32
+      scale: 0.01
+      unit_of_measurement: kWh
+      device_class: energy
+      accuracy_decimals: 2
+      state_class: total_increasing
+    - name: Motor Total Run Time
+      offset: 38
+      byte_count: 4
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 32
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+      state_class: total_increasing
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Heater Total Run Time
+      offset: 42
+      byte_count: 4
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 32
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+      state_class: total_increasing
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: WP Software Version Raw
+      offset: 46
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: UI Software Version Raw
+      offset: 48
+      byte_count: 3
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 24
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Reserved Data Backup 2
+      offset: 51
+      status_commands:
+      - 27905
+      - 32001
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: PCB Software Version Raw
+      offset: 52
+      byte_count: 2
+      status_commands:
+      - 27905
+      - 32001
+      bit_count: 16
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+    binary_fields:
+    - name: Pause Overtime Flag
+      offset: 0
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: User Prompts Flag
+      offset: 1
+      shift: 7
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Cycle Information Flag
+      offset: 1
+      shift: 6
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Local Change Flag
+      offset: 1
+      shift: 5
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Drum Light Status
+      offset: 1
+      shift: 4
+      status_commands:
+      - 27905
+      - 32001
+      inverted: true
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Remote Control Valid
+      offset: 1
+      shift: 3
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Child Lock
+      offset: 1
+      shift: 2
+      status_commands:
+      - 27905
+      - 32001
+    - name: Power Status Flag
+      offset: 1
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Door Status Flag
+      offset: 3
+      shift: 3
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: CD Filter Clean Flag
+      offset: 3
+      shift: 2
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: ROL Filter Clean Flag
+      offset: 3
+      shift: 1
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Forced Cool Flag
+      offset: 3
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Buzzer Disabled
+      offset: 14
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Standby Time Extended Flag
+      offset: 20
+      shift: 1
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Force Delete Flag
+      offset: 20
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Door Switch Status Flag
+      offset: 23
+      shift: 6
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Water Sensor Status Flag
+      offset: 23
+      shift: 5
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Light Status
+      offset: 23
+      shift: 4
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Pump Status
+      offset: 23
+      shift: 3
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Fan Status
+      offset: 23
+      shift: 2
+      status_commands:
+      - 27905
+      - 32001
+      entity_category: diagnostic
+      disabled_by_default: true
+    - name: Drum Motor Running
+      offset: 23
+      shift: 1
+      status_commands:
+      - 27905
+      - 32001
+      device_class: running
+    - name: Compressor Running
+      offset: 23
+      status_commands:
+      - 27905
+      - 32001
+      device_class: running
+    number_controls:
+    - name: Delay Start
+      command: 23812
+      scale: 0.5
+      add: 0.0
+      min_value: 0.0
+      max_value: 24.0
+      step: 0.5
+      unit_of_measurement: h
+      mode: BOX
+    - name: Drying Time
+      command: 23813
+      scale: 1
+      add: 0
+      min_value: 0
+      max_value: 360
+      step: 1
+      unit_of_measurement: min
+      mode: BOX
+    - name: Wrinkle Free Time
+      command: 23817
+      scale: 0.5
+      add: 0.0
+      min_value: 0.0
+      max_value: 24.0
+      step: 0.5
+      unit_of_measurement: h
+      mode: BOX
+    - name: Standby Time
+      command: 23824
+      scale: 1
+      add: 0
+      min_value: 0
+      max_value: 65535
+      step: 1
+      unit_of_measurement: min
+      mode: BOX
+      disabled_by_default: true
+      entity_category: diagnostic
+    switch_controls:
+    - name: User Prompts
+      command: 23822
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 1
+        byte_count: 1
+        shift: 7
+        bit_count: 1
+        status_commands:
+        - 27905
+        - 32001
+      restore_mode: DISABLED
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Cycle Information
+      command: 23823
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 1
+        byte_count: 1
+        shift: 6
+        bit_count: 1
+        status_commands:
+        - 27905
+        - 32001
+      restore_mode: DISABLED
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Drum Light
+      command: 23821
+      value_map:
+        1: 0
+        0: 1
+      feedback:
+        offset: 1
+        byte_count: 1
+        shift: 4
+        bit_count: 1
+        status_commands:
+        - 27905
+        - 32001
+      restore_mode: DISABLED
+    - name: Running
+      command: 23810
+      value_map:
+        1: 1
+        0: 0
+      feedback:
+        offset: 1
+        byte_count: 1
+        shift: 1
+        bit_count: 1
+        status_commands: &id001
+        - 27905
+        - 32001
+      restore_mode: DISABLED
+    - name: Power
+      command: 23809
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 1
+        byte_count: 1
+        shift: 0
+        bit_count: 1
+        status_commands:
+        - 27905
+        - 32001
+      restore_mode: DISABLED
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Buzzer Disabled
+      command: 23819
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 14
+        byte_count: 1
+        shift: 0
+        bit_count: 1
+        status_commands:
+        - 27905
+        - 32001
+      restore_mode: DISABLED
+    select_controls:
+    - name: Run State
+      command: 23810
+      value_map:
+        1: 1
+        0: 2
+      feedback:
+        offset: 1
+        byte_count: 1
+        shift: 1
+        bit_count: 1
+        status_commands: *id001
+      options:
+        1: Running
+        2: Paused / idle
+      entity_category: diagnostic
+    - name: Programme
+      command: 23811
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+        6: 6
+        7: 7
+        8: 8
+        9: 9
+        10: 10
+        11: 11
+        12: 12
+        13: 13
+        20: 20
+        25: 25
+        26: 26
+        27: 27
+        28: 28
+      feedback:
+        offset: 2
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands:
+        - 27905
+        - 32001
+      options:
+        1: Everyday
+        2: Heavy
+        3: Delicate
+        4: Easy Iron
+        5: Bulky
+        6: Sports
+        7: Wool
+        8: Sheets
+        9: Towels
+        10: Cool Air
+        11: Time Dry
+        12: Rack Dry
+        13: Freshen
+        20: Jeans
+        25: Ultra Delicate
+        26: Outdoor
+        27: Soft Toys
+        28: Warm Up
+    - name: Dryness Level
+      command: 23814
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+      feedback:
+        offset: 10
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands:
+        - 27905
+        - 32001
+      options:
+        1: Damp
+        2: Damp / Dry
+        3: Dry
+        4: Dry / Extra Dry
+        5: Extra Dry
+    - name: Temperature Level
+      command: 23815
+      value_map:
+        0: 1
+        1: 2
+        2: 3
+        3: 4
+      feedback:
+        offset: 11
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands:
+        - 27905
+        - 32001
+      options:
+        1: Level 1
+        2: Level 2
+        3: Level 3
+        4: Level 4
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Dry Reminder
+      command: 23816
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+      feedback:
+        offset: 13
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands:
+        - 27905
+        - 32001
+      options:
+        0: Unmapped reminder 0
+        1: Unmapped reminder 1
+        2: Unmapped reminder 2
+        3: Unmapped reminder 3
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Display Brightness Level
+      command: 23820
+      value_map:
+        0: 1
+        1: 2
+        2: 3
+      feedback:
+        offset: 15
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands:
+        - 27905
+        - 32001
+      options:
+        1: Level 1
+        2: Level 2
+        3: Level 3
+      entity_category: config
+  - type_id: 201c51890c31c308050100218001530000000000000000000000000000000040
+    model: Fisher & Paykel WH1260F1 washer
+    numeric_fields:
+    - name: Programme Code
+      offset: 0
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id019
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        3: 1
+        5: 2
+        13: 3
+        15: 4
+        27: 5
+        28: 6
+        11: 7
+        14: 8
+        20: 9
+        1: 10
+        2: 11
+        4: 12
+        6: 13
+        7: 14
+        8: 15
+        9: 16
+        10: 17
+        12: 18
+        16: 19
+        17: 20
+        18: 21
+        19: 22
+        21: 23
+        22: 24
+        23: 25
+        24: 26
+        25: 27
+        26: 28
+        29: 29
+        30: 30
+        31: 31
+        32: 32
+        33: 33
+        34: 34
+        35: 35
+        36: 36
+        37: 37
+        38: 38
+        39: 39
+        40: 40
+        41: 41
+        42: 42
+        43: 43
+        44: 44
+        45: 45
+        46: 46
+        47: 47
+        48: 48
+        49: 49
+        50: 50
+        51: 51
+        52: 52
+        53: 53
+        54: 54
+        55: 55
+        56: 56
+        57: 57
+        58: 58
+        59: 59
+        60: 60
+        61: 61
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Dry Mode Code
+      offset: 1
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id020
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+        6: 6
+        7: 7
+        8: 8
+        9: 9
+        10: 10
+        11: 11
+        12: 12
+        13: 13
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Detergent Type
+      offset: 3
+      byte_count: 1
+      shift: 2
+      bit_count: 1
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 1
+        1: 2
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Cycle Phase
+      offset: 4
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+        6: 6
+        7: 7
+        8: 8
+        9: 9
+        10: 10
+        11: 11
+        12: 12
+        13: 13
+        14: 14
+        15: 15
+        16: 16
+        17: 17
+        18: 18
+        19: 19
+        20: 20
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Running Mode Code
+      offset: 5
+      byte_count: 1
+      shift: 7
+      bit_count: 1
+      status_commands: &id011
+      - 27905
+      - 32001
+      value_map:
+        1: 1
+        0: 2
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Remaining Time Hours
+      offset: 7
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: false
+      unit_of_measurement: h
+      device_class: duration
+      accuracy_decimals: 0
+    - name: Remaining Time Minutes
+      offset: 8
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: false
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+    - name: Message
+      offset: 9
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 7
+        6: 8
+        7: 9
+        8: 10
+        9: 11
+        10: 13
+        11: 14
+        12: 15
+        13: 17
+        14: 18
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Current Wash Cycle
+      offset: 10
+      byte_count: 2
+      shift: 0
+      bit_count: 16
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Total Wash Cycles
+      offset: 12
+      byte_count: 2
+      shift: 0
+      bit_count: 16
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: false
+      accuracy_decimals: 0
+      state_class: total_increasing
+    - name: Cycle Water
+      offset: 14
+      byte_count: 2
+      shift: 0
+      bit_count: 16
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: false
+      unit_of_measurement: L
+      accuracy_decimals: 0
+      state_class: total_increasing
+    - name: Total Water
+      offset: 16
+      byte_count: 4
+      shift: 0
+      bit_count: 32
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: false
+      unit_of_measurement: L
+      accuracy_decimals: 0
+      state_class: total_increasing
+    - name: Cycle Energy
+      offset: 20
+      byte_count: 2
+      shift: 0
+      bit_count: 16
+      status_commands:
+      - 27905
+      - 32001
+      scale: 0.01
+      add: 0.0
+      disabled_by_default: false
+      unit_of_measurement: kWh
+      device_class: energy
+      accuracy_decimals: 2
+      state_class: total_increasing
+    - name: Total Energy
+      offset: 22
+      byte_count: 4
+      shift: 0
+      bit_count: 32
+      status_commands:
+      - 27905
+      - 32001
+      scale: 0.01
+      add: 0.0
+      disabled_by_default: false
+      unit_of_measurement: kWh
+      device_class: energy
+      accuracy_decimals: 2
+      state_class: total_increasing
+    - name: Display Brightness Level
+      offset: 26
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id021
+      - 27905
+      - 32001
+      value_map:
+        0: 1
+        1: 2
+        2: 3
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Detergent Quantity Level
+      offset: 27
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id022
+      - 27905
+      - 32001
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Softener Quantity Level
+      offset: 28
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id023
+      - 27905
+      - 32001
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Soak Time
+      offset: 29
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id002
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+    - name: Remaining Main Wash Time
+      offset: 30
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+    - name: Wash Temperature
+      offset: 31
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id003
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      unit_of_measurement: °C
+      device_class: temperature
+      accuracy_decimals: 0
+    - name: Remaining Rinse Times
+      offset: 32
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Spin Speed
+      offset: 33
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id004
+      - 27905
+      - 32001
+      scale: 10
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      unit_of_measurement: rpm
+      accuracy_decimals: 0
+    - name: Soil Level Code
+      offset: 34
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands: &id024
+      - 27905
+      - 32001
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+      disabled_by_default: true
+      entity_category: diagnostic
+      accuracy_decimals: 0
+    - name: Haier  Detergent Weight
+      offset: 36
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      unit_of_measurement: g
+      accuracy_decimals: 0
+    - name: Haier  Softener Weight
+      offset: 37
+      byte_count: 1
+      shift: 0
+      bit_count: 8
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      unit_of_measurement: g
+      accuracy_decimals: 0
+    - name: Remaining Standby Time
+      offset: 38
+      byte_count: 2
+      shift: 0
+      bit_count: 16
+      status_commands:
+      - 27905
+      - 32001
+      scale: 1
+      add: 0
+      disabled_by_default: true
+      entity_category: diagnostic
+      unit_of_measurement: min
+      device_class: duration
+      accuracy_decimals: 0
+    binary_fields:
+    - name: Drum Light
+      offset: 2
+      byte_count: 1
+      shift: 3
+      status_commands: &id005
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Cycle Information
+      offset: 2
+      byte_count: 1
+      shift: 2
+      status_commands: &id006
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: User Prompts
+      offset: 2
+      byte_count: 1
+      shift: 1
+      status_commands: &id007
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Buzzer Disabled
+      offset: 2
+      byte_count: 1
+      shift: 0
+      status_commands: &id008
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Automatic Softener
+      offset: 3
+      byte_count: 1
+      shift: 1
+      status_commands: &id009
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Automatic Detergent
+      offset: 3
+      byte_count: 1
+      shift: 0
+      status_commands: &id010
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Laundry Cycle Status
+      offset: 5
+      byte_count: 1
+      shift: 6
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Door Lock Status
+      offset: 5
+      byte_count: 1
+      shift: 5
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Standby Time Extended
+      offset: 5
+      byte_count: 1
+      shift: 4
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Child Lock
+      offset: 5
+      byte_count: 1
+      shift: 3
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Force Delete
+      offset: 5
+      byte_count: 1
+      shift: 2
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Remote Control Valid
+      offset: 5
+      byte_count: 1
+      shift: 1
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Power
+      offset: 5
+      byte_count: 1
+      shift: 0
+      status_commands: &id012
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Test Cmd Receive Status
+      offset: 6
+      byte_count: 1
+      shift: 5
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Favourite Option
+      offset: 6
+      byte_count: 1
+      shift: 2
+      status_commands: &id013
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Add Garment Status
+      offset: 6
+      byte_count: 1
+      shift: 1
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Door Status
+      offset: 6
+      byte_count: 1
+      shift: 0
+      status_commands:
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: true
+    - name: Wrinkle Free
+      offset: 35
+      byte_count: 1
+      shift: 4
+      status_commands: &id014
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Extra Rinse
+      offset: 35
+      byte_count: 1
+      shift: 3
+      status_commands: &id015
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Eco
+      offset: 35
+      byte_count: 1
+      shift: 2
+      status_commands: &id016
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Prewash
+      offset: 35
+      byte_count: 1
+      shift: 1
+      status_commands: &id017
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    - name: Intelligent Wash
+      offset: 35
+      byte_count: 1
+      shift: 0
+      status_commands: &id018
+      - 27905
+      - 32001
+      disabled_by_default: true
+      entity_category: diagnostic
+      inverted: false
+    number_controls:
+    - name: Soak Time
+      command: 23859
+      scale: 1
+      add: 0
+      feedback:
+        offset: 29
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id002
+      min_value: 0
+      max_value: 255
+      step: 1
+      unit_of_measurement: min
+      mode: BOX
+    - name: Wash Temperature
+      command: 23815
+      scale: 1
+      add: 0
+      feedback:
+        offset: 31
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id003
+      min_value: 0
+      max_value: 100
+      step: 1
+      unit_of_measurement: °C
+      mode: BOX
+    - name: Spin Speed
+      command: 23833
+      scale: 10
+      add: 0
+      feedback:
+        offset: 33
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id004
+      min_value: 0
+      max_value: 1600
+      step: 10
+      unit_of_measurement: rpm
+      mode: BOX
+    - name: Main Wash Time
+      command: 23816
+      scale: 1
+      add: 0
+      min_value: 0
+      max_value: 100
+      step: 1
+      unit_of_measurement: min
+      mode: BOX
+    - name: Rinse Count
+      command: 23824
+      scale: 1
+      add: 0
+      min_value: 0
+      max_value: 10
+      step: 1
+      mode: BOX
+    - name: Standby Time
+      command: 23839
+      scale: 1
+      add: 0
+      min_value: 0
+      max_value: 65535
+      step: 1
+      unit_of_measurement: min
+      mode: BOX
+      disabled_by_default: true
+      entity_category: diagnostic
+    switch_controls:
+    - name: Drum Light
+      command: 23849
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 2
+        byte_count: 1
+        shift: 3
+        bit_count: 1
+        status_commands: *id005
+      restore_mode: DISABLED
+    - name: Cycle Information
+      command: 23853
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 2
+        byte_count: 1
+        shift: 2
+        bit_count: 1
+        status_commands: *id006
+      restore_mode: DISABLED
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: User Prompts
+      command: 23852
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 2
+        byte_count: 1
+        shift: 1
+        bit_count: 1
+        status_commands: *id007
+      restore_mode: DISABLED
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Buzzer Disabled
+      command: 23850
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 2
+        byte_count: 1
+        shift: 0
+        bit_count: 1
+        status_commands: *id008
+      restore_mode: DISABLED
+    - name: Automatic Softener
+      command: 23856
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 3
+        byte_count: 1
+        shift: 1
+        bit_count: 1
+        status_commands: *id009
+      restore_mode: DISABLED
+    - name: Automatic Detergent
+      command: 23855
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 3
+        byte_count: 1
+        shift: 0
+        bit_count: 1
+        status_commands: *id010
+      restore_mode: DISABLED
+    - name: Running
+      command: 23841
+      value_map:
+        1: 1
+        0: 0
+      feedback:
+        offset: 5
+        byte_count: 1
+        shift: 7
+        bit_count: 1
+        status_commands: *id011
+      restore_mode: DISABLED
+    - name: Power
+      command: 23809
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 5
+        byte_count: 1
+        shift: 0
+        bit_count: 1
+        status_commands: *id012
+      restore_mode: DISABLED
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Favourite Option
+      command: 23854
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 6
+        byte_count: 1
+        shift: 2
+        bit_count: 1
+        status_commands: *id013
+      restore_mode: DISABLED
+    - name: Wrinkle Free
+      command: 23858
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 35
+        byte_count: 1
+        shift: 4
+        bit_count: 1
+        status_commands: *id014
+      restore_mode: DISABLED
+    - name: Extra Rinse
+      command: 23861
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 35
+        byte_count: 1
+        shift: 3
+        bit_count: 1
+        status_commands: *id015
+      restore_mode: DISABLED
+    - name: Eco
+      command: 23860
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 35
+        byte_count: 1
+        shift: 2
+        bit_count: 1
+        status_commands: *id016
+      restore_mode: DISABLED
+    - name: Prewash
+      command: 23862
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 35
+        byte_count: 1
+        shift: 1
+        bit_count: 1
+        status_commands: *id017
+      restore_mode: DISABLED
+    - name: Intelligent Wash
+      command: 23857
+      value_map:
+        0: 0
+        1: 1
+      feedback:
+        offset: 35
+        byte_count: 1
+        shift: 0
+        bit_count: 1
+        status_commands: *id018
+      restore_mode: DISABLED
+    select_controls:
+    - name: Programme
+      command: 23811
+      value_map:
+        13: 3
+        15: 4
+        27: 5
+        28: 6
+        1: 10
+        10: 17
+        16: 19
+        17: 20
+        18: 21
+        21: 23
+        22: 24
+        49: 49
+        58: 58
+        60: 60
+        61: 61
+      feedback:
+        offset: 0
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id019
+      options:
+        3: Drum Clean
+        4: Quick 15
+        5: Rinse
+        6: Spin
+        10: Cottons
+        17: Wool
+        19: Quick 30
+        20: Heavy
+        21: Sports
+        23: Everyday
+        24: Delicate
+        49: Allergy
+        58: Towels
+        60: Easy Iron
+        61: Bulky
+    - name: Dry Mode
+      command: 23836
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+        6: 6
+        7: 7
+        8: 8
+        9: 9
+        10: 10
+        11: 11
+        12: 12
+        13: 13
+      feedback:
+        offset: 1
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id020
+      options:
+        0: Mode 0
+        1: Mode 1
+        2: Mode 2
+        3: Mode 3
+        4: Mode 4
+        5: Mode 5
+        6: Mode 6
+        7: Mode 7
+        8: Mode 8
+        9: Mode 9
+        10: Mode 10
+        11: Mode 11
+        12: Mode 12
+        13: Mode 13
+      disabled_by_default: true
+      entity_category: diagnostic
+    - name: Run State
+      command: 23841
+      value_map:
+        1: 1
+        0: 2
+      feedback:
+        offset: 5
+        byte_count: 1
+        shift: 7
+        bit_count: 1
+        status_commands: *id011
+      options:
+        1: Running
+        2: Paused / idle
+      entity_category: diagnostic
+    - name: Display Brightness Level
+      command: 23851
+      value_map:
+        0: 1
+        1: 2
+        2: 3
+      feedback:
+        offset: 26
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id021
+      options:
+        1: Level 1
+        2: Level 2
+        3: Level 3
+      entity_category: config
+    - name: Detergent Quantity Level
+      command: 23847
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+      feedback:
+        offset: 27
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id022
+      options:
+        1: Level 1
+        2: Level 2
+        3: Level 3
+        4: Level 4
+        5: Level 5
+    - name: Softener Quantity Level
+      command: 23848
+      value_map:
+        1: 1
+        2: 2
+        3: 3
+        4: 4
+        5: 5
+      feedback:
+        offset: 28
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id023
+      options:
+        1: Level 1
+        2: Level 2
+        3: Level 3
+        4: Level 4
+        5: Level 5
+    - name: Soil Level
+      command: 23863
+      value_map:
+        0: 0
+        1: 1
+        2: 2
+        3: 3
+      feedback:
+        offset: 34
+        byte_count: 1
+        shift: 0
+        bit_count: 8
+        status_commands: *id024
+      options:
+        0: Level 0
+        1: Level 1
+        2: Level 2
+        3: Level 3

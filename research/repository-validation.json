@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-29",
+  "purpose": "Portable repository build verification; not installed on either appliance",
+  "python": "3.14",
+  "esphome": "2026.11.1",
+  "platformio": "6.2.0",
+  "libretiny": "1.14.0",
+  "ltchiptool": "4.15.0 plus four verified patches",
+  "isolated_environment": true,
+  "fresh_esphome_source_matches_original_build_environment": true,
+  "build_success": true,
+  "host_tests_passed": true,
+  "config_validation_passed": true,
+  "rebuilt_package": {
+    "uf2_sha256": "8a9d7fcfd2c6a4dadfab8b2acf9d768afa84190c57844e3384ad8e6394483f3a",
+    "uf2_bytes": 1048064,
+    "schemes": {
+      "DEVICE_DUAL_1": {
+        "slot": 1,
+        "offset": 45056,
+        "end_exclusive": 568608,
+        "erase_end_exclusive": 569344,
+        "image_bytes": 523552,
+        "image_sha256": "43fa250dda47d12eb456ea4d8f84b7d556b14dc3e6648313a5adbc1e86153f00",
+        "entry_address": 134495485,
+        "ram_destination": 268455936,
+        "declared_ram_bytes": 4672,
+        "included_ram_bytes": 4672,
+        "raw_ram_prefix_exact": true,
+        "separately_linked_slot_image_exact": true
+      },
+      "DEVICE_DUAL_2": {
+        "slot": 2,
+        "offset": 851968,
+        "end_exclusive": 1375520,
+        "erase_end_exclusive": 1376256,
+        "image_bytes": 523552,
+        "image_sha256": "145370118e7327f81d191436509bfe5dcd0a6ce8da2948a0eaa08e45706e1ade",
+        "entry_address": 135302397,
+        "ram_destination": 268455936,
+        "declared_ram_bytes": 4672,
+        "included_ram_bytes": 4672,
+        "raw_ram_prefix_exact": true,
+        "separately_linked_slot_image_exact": true
+      },
+      "FLASHER_DUAL_1": {
+        "slot": 1,
+        "offset": 45056,
+        "end_exclusive": 568608,
+        "erase_end_exclusive": 569344,
+        "image_bytes": 523552,
+        "image_sha256": "43fa250dda47d12eb456ea4d8f84b7d556b14dc3e6648313a5adbc1e86153f00",
+        "entry_address": 134495485,
+        "ram_destination": 268455936,
+        "declared_ram_bytes": 4672,
+        "included_ram_bytes": 4672,
+        "raw_ram_prefix_exact": true,
+        "separately_linked_slot_image_exact": true
+      },
+      "FLASHER_DUAL_2": {
+        "slot": 2,
+        "offset": 851968,
+        "end_exclusive": 1375520,
+        "erase_end_exclusive": 1376256,
+        "image_bytes": 523552,
+        "image_sha256": "145370118e7327f81d191436509bfe5dcd0a6ce8da2948a0eaa08e45706e1ade",
+        "entry_address": 135302397,
+        "ram_destination": 268455936,
+        "declared_ram_bytes": 4672,
+        "included_ram_bytes": 4672,
+        "raw_ram_prefix_exact": true,
+        "separately_linked_slot_image_exact": true
+      }
+    },
+    "ready_for_review": true
+  },
+  "hardware_tested_release_sha256": "e168cf435179dcc6334f2b6fa1bb2e7de4dba644e4dd59cb05036ed2fced637c",
+  "new_appliance_flashes_performed": 0
+}

@@ -1,0 +1,13 @@
+Vendored upstream: ESPHome 2026.11.1.
+C++ runtime GPLv3; Python and other upstream files MIT; full text in LICENSE.
+Source: https://github.com/esphome/esphome/tree/2026.11.1/esphome/components/captive_portal
+
+commissioning.patch is a complete diff from that upstream to this repository's current
+implementation, including local additions. Apply from the components directory.
+The checked-in sources are authoritative. See docs/development.md and tests.
+
+Upstream SHA256 before local changes:
+924c1f270d5e14f86ed338ba767d79cb4dab57f5fe0c2a52924b6b0e31414d55  __init__.py
+a9a635c8c8c2b764c96b5ccf7cfbc24f0fa88b13b9cd18caf4688b092f9f8b6d  captive_index.h
+6a1550ef0858e28e169bc11ee0480dc999ec2ff1c20aeb1dfac66dc91c26be0e  captive_portal.cpp
+31901d289d914fb92c63030f2f0b5af668d84affba6b57be118a1740435ff031  captive_portal.h

@@ -1,0 +1,13 @@
+--- a/ltchiptool/util/serialtool.py
++++ b/ltchiptool/util/serialtool.py
+@@ -58,7 +58,9 @@
+             read = self.s.read(to_read)
+             if not read:
+                 continue
+-            end = time() + self.read_timeout
++            # A continuous ROM NAK stream must not prevent an unbounded read from returning.
++            if count:
++                end = time() + self.read_timeout
+             response += read
+             if count and len(response) >= count:
+                 break

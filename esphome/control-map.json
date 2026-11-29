@@ -1,0 +1,1454 @@
+{
+  "controls": [
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "userPrompts",
+      "name": "User Prompts",
+      "command": "5D0E",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 1,
+        "byte_count": 1,
+        "shift": 7,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "cycleInformation",
+      "name": "Cycle Information",
+      "command": "5D0F",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 1,
+        "byte_count": 1,
+        "shift": 6,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "drumLightStatus",
+      "name": "Drum Light",
+      "command": "5D0D",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 0,
+        "0": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 1,
+        "byte_count": 1,
+        "shift": 4,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "runningMode",
+      "name": "Run State",
+      "command": "5D02",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "0": 2
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 2,
+      "step": 1,
+      "options": {
+        "1": "Running",
+        "2": "Paused / idle"
+      },
+      "feedback": {
+        "offset": 1,
+        "byte_count": 1,
+        "shift": 1,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "runningMode",
+      "representation": "running_boolean",
+      "name": "Running",
+      "command": "5D02",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "0": 0
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 1,
+        "byte_count": 1,
+        "shift": 1,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "onOffStatus",
+      "name": "Power",
+      "command": "5D01",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 1,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "dryCycle",
+      "name": "Programme",
+      "command": "5D03",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "6": 6,
+        "7": 7,
+        "8": 8,
+        "9": 9,
+        "10": 10,
+        "11": 11,
+        "12": 12,
+        "13": 13,
+        "20": 20,
+        "25": 25,
+        "26": 26,
+        "27": 27,
+        "28": 28
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 28,
+      "step": 1,
+      "options": {
+        "1": "Everyday",
+        "2": "Heavy",
+        "3": "Delicate",
+        "4": "Easy Iron",
+        "5": "Bulky",
+        "6": "Sports",
+        "7": "Wool",
+        "8": "Sheets",
+        "9": "Towels",
+        "10": "Cool Air",
+        "11": "Time Dry",
+        "12": "Rack Dry",
+        "13": "Freshen",
+        "20": "Jeans",
+        "25": "Ultra Delicate",
+        "26": "Outdoor",
+        "27": "Soft Toys",
+        "28": "Warm Up"
+      },
+      "feedback": {
+        "offset": 2,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "dryLevel",
+      "name": "Dryness Level",
+      "command": "5D06",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 5,
+      "step": 1,
+      "options": {
+        "1": "Damp",
+        "2": "Damp / Dry",
+        "3": "Dry",
+        "4": "Dry / Extra Dry",
+        "5": "Extra Dry"
+      },
+      "feedback": {
+        "offset": 10,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "tempLevel",
+      "name": "Temperature Level",
+      "command": "5D07",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 1,
+        "1": 2,
+        "2": 3,
+        "3": 4
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 4,
+      "step": 1,
+      "options": {
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3",
+        "4": "Level 4"
+      },
+      "feedback": {
+        "offset": 11,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "dryRemind",
+      "name": "Dry Reminder",
+      "command": "5D08",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 3,
+      "step": 1,
+      "options": {
+        "0": "Unmapped reminder 0",
+        "1": "Unmapped reminder 1",
+        "2": "Unmapped reminder 2",
+        "3": "Unmapped reminder 3"
+      },
+      "feedback": {
+        "offset": 13,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "buzzerDisabled",
+      "name": "Buzzer Disabled",
+      "command": "5D0B",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 14,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "screenBrightnessLevel",
+      "name": "Display Brightness Level",
+      "command": "5D0C",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 1,
+        "1": 2,
+        "2": 3
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 3,
+      "step": 1,
+      "options": {
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3"
+      },
+      "feedback": {
+        "offset": 15,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": "config"
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "resnTime",
+      "name": "Delay Start",
+      "command": "5D04",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 0.5,
+      "add": 0.0,
+      "minimum": 0.0,
+      "maximum": 24.0,
+      "step": 0.5,
+      "options": null,
+      "feedback": null,
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "dryTime",
+      "name": "Drying Time",
+      "command": "5D05",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 360,
+      "step": 1,
+      "options": null,
+      "feedback": null,
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "wrinkleFreeTime",
+      "name": "Wrinkle Free Time",
+      "command": "5D09",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 0.5,
+      "add": 0.0,
+      "minimum": 0.0,
+      "maximum": 24.0,
+      "step": 0.5,
+      "options": null,
+      "feedback": null,
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel DH8060C1 dryer",
+      "type_id": "201c51890c31c308311100218001534700000000000000000000000000000040",
+      "vendor_property": "standbyTime",
+      "name": "Standby Time",
+      "command": "5D10",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 65535,
+      "step": 1,
+      "options": null,
+      "feedback": null,
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "laundryCycle",
+      "name": "Programme",
+      "command": "5D03",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "13": 3,
+        "15": 4,
+        "27": 5,
+        "28": 6,
+        "1": 10,
+        "10": 17,
+        "16": 19,
+        "17": 20,
+        "18": 21,
+        "21": 23,
+        "22": 24,
+        "49": 49,
+        "58": 58,
+        "60": 60,
+        "61": 61
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 3,
+      "maximum": 61,
+      "step": 1,
+      "options": {
+        "3": "Drum Clean",
+        "4": "Quick 15",
+        "5": "Rinse",
+        "6": "Spin",
+        "10": "Cottons",
+        "17": "Wool",
+        "19": "Quick 30",
+        "20": "Heavy",
+        "21": "Sports",
+        "23": "Everyday",
+        "24": "Delicate",
+        "49": "Allergy",
+        "58": "Towels",
+        "60": "Easy Iron",
+        "61": "Bulky"
+      },
+      "feedback": {
+        "offset": 0,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "dryMode",
+      "name": "Dry Mode",
+      "command": "5D1C",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "6": 6,
+        "7": 7,
+        "8": 8,
+        "9": 9,
+        "10": 10,
+        "11": 11,
+        "12": 12,
+        "13": 13
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 13,
+      "step": 1,
+      "options": {
+        "0": "Mode 0",
+        "1": "Mode 1",
+        "2": "Mode 2",
+        "3": "Mode 3",
+        "4": "Mode 4",
+        "5": "Mode 5",
+        "6": "Mode 6",
+        "7": "Mode 7",
+        "8": "Mode 8",
+        "9": "Mode 9",
+        "10": "Mode 10",
+        "11": "Mode 11",
+        "12": "Mode 12",
+        "13": "Mode 13"
+      },
+      "feedback": {
+        "offset": 1,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "drumLightStatus",
+      "name": "Drum Light",
+      "command": "5D29",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 2,
+        "byte_count": 1,
+        "shift": 3,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "cycleInformation",
+      "name": "Cycle Information",
+      "command": "5D2D",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 2,
+        "byte_count": 1,
+        "shift": 2,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "userPrompts",
+      "name": "User Prompts",
+      "command": "5D2C",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 2,
+        "byte_count": 1,
+        "shift": 1,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "buzzerDisabled",
+      "name": "Buzzer Disabled",
+      "command": "5D2A",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 2,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "autoSoftenerStatus",
+      "name": "Automatic Softener",
+      "command": "5D30",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 3,
+        "byte_count": 1,
+        "shift": 1,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "autoDetergentStatus",
+      "name": "Automatic Detergent",
+      "command": "5D2F",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 3,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "runningMode",
+      "name": "Run State",
+      "command": "5D21",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "0": 2
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 2,
+      "step": 1,
+      "options": {
+        "1": "Running",
+        "2": "Paused / idle"
+      },
+      "feedback": {
+        "offset": 5,
+        "byte_count": 1,
+        "shift": 7,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "runningMode",
+      "representation": "running_boolean",
+      "name": "Running",
+      "command": "5D21",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "0": 0
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 5,
+        "byte_count": 1,
+        "shift": 7,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "onOffStatus",
+      "name": "Power",
+      "command": "5D01",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 5,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "favouriteOption",
+      "name": "Favourite Option",
+      "command": "5D2E",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 6,
+        "byte_count": 1,
+        "shift": 2,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "screenBrightness",
+      "name": "Display Brightness Level",
+      "command": "5D2B",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 1,
+        "1": 2,
+        "2": 3
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 3,
+      "step": 1,
+      "options": {
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3"
+      },
+      "feedback": {
+        "offset": 26,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": "config"
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "detergentQuantity",
+      "name": "Detergent Quantity Level",
+      "command": "5D27",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 5,
+      "step": 1,
+      "options": {
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3",
+        "4": "Level 4",
+        "5": "Level 5"
+      },
+      "feedback": {
+        "offset": 27,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "softenerQuantity",
+      "name": "Softener Quantity Level",
+      "command": "5D28",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 1,
+      "maximum": 5,
+      "step": 1,
+      "options": {
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3",
+        "4": "Level 4",
+        "5": "Level 5"
+      },
+      "feedback": {
+        "offset": 28,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "soakTime",
+      "name": "Soak Time",
+      "command": "5D33",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 255,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 29,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "washTemp",
+      "name": "Wash Temperature",
+      "command": "5D07",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 100,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 31,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "spinSpeed",
+      "name": "Spin Speed",
+      "command": "5D19",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 10,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1600,
+      "step": 10,
+      "options": null,
+      "feedback": {
+        "offset": 33,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "soilLevel",
+      "name": "Soil Level",
+      "command": "5D37",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 3,
+      "step": 1,
+      "options": {
+        "0": "Level 0",
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3"
+      },
+      "feedback": {
+        "offset": 34,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 8,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "wrinkleFreeStatus",
+      "name": "Wrinkle Free",
+      "command": "5D32",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 35,
+        "byte_count": 1,
+        "shift": 4,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "extraRinseStatus",
+      "name": "Extra Rinse",
+      "command": "5D35",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 35,
+        "byte_count": 1,
+        "shift": 3,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "ecoStatus",
+      "name": "Eco",
+      "command": "5D34",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 35,
+        "byte_count": 1,
+        "shift": 2,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "prewashStatus",
+      "name": "Prewash",
+      "command": "5D36",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 35,
+        "byte_count": 1,
+        "shift": 1,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "intelligentWashStatus",
+      "name": "Intelligent Wash",
+      "command": "5D31",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": {
+        "0": 0,
+        "1": 1
+      },
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1,
+      "options": null,
+      "feedback": {
+        "offset": 35,
+        "byte_count": 1,
+        "shift": 0,
+        "bit_count": 1,
+        "status_commands": [
+          27905,
+          32001
+        ]
+      },
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "mainWashTime",
+      "name": "Main Wash Time",
+      "command": "5D08",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 100,
+      "step": 1,
+      "options": null,
+      "feedback": null,
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "rinseTimes",
+      "name": "Rinse Count",
+      "command": "5D10",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 1,
+      "options": null,
+      "feedback": null,
+      "hardware_tested": false,
+      "disabled_by_default": false,
+      "entity_category": null
+    },
+    {
+      "model": "Fisher & Paykel WH1260F1 washer",
+      "type_id": "201c51890c31c308050100218001530000000000000000000000000000000040",
+      "vendor_property": "standbyTime",
+      "name": "Standby Time",
+      "command": "5D1F",
+      "parameter_bytes": 2,
+      "encoding": "unsigned big-endian",
+      "value_map": null,
+      "scale": 1,
+      "add": 0,
+      "minimum": 0,
+      "maximum": 65535,
+      "step": 1,
+      "options": null,
+      "feedback": null,
+      "hardware_tested": false,
+      "disabled_by_default": true,
+      "entity_category": "diagnostic"
+    }
+  ],
+  "excluded_actions": [
+    "dryStatus",
+    "factoryReset",
+    "loosenStatus",
+    "maxSpinIntDry",
+    "reset",
+    "returnStandby",
+    "sendTestCmd",
+    "unlockShutdown"
+  ]
+}

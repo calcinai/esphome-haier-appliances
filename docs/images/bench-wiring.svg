@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="990" viewBox="0 0 1320 990" role="img" aria-labelledby="title desc">
+<title id="title">MK-QTWIFI-08(A) bench wiring</title><desc id="desc">Rear view with antenna up. Adapter RX to LOG_U_OUT, adapter TX at 3.3 volt logic to LOG_U_IN, common ground, regulated 5 volt supply to VIN. Temporarily ground LOG_U_OUT at power up for ROM mode, then remove jumper. Disconnect appliance connector.</desc>
+<defs><style>text{font-family:Arial,Helvetica,sans-serif;fill:#18303d} .h{font-size:32px;font-weight:bold} .sub{font-size:20px;fill:#536771} .label{font-size:20px;font-weight:bold} .small{font-size:17px} .wire{fill:none;stroke-width:5;stroke-linejoin:round} .pad{fill:#e7c466;stroke:#ac8630;stroke-width:2}</style></defs>
+<rect width="1320" height="990" fill="#f7f9fb"/>
+<text x="48" y="58" class="h">MK-QTWIFI-08(A) · Bench flashing connections</text>
+<text x="48" y="94" class="sub">Rear side, same orientation as the photograph · antenna end up · not to scale</text>
+<rect x="520" y="145" width="360" height="590" rx="16" fill="#d8ede0" stroke="#447b60" stroke-width="3"/>
+<rect x="551" y="166" width="298" height="66" rx="8" fill="#edf6ee"/>
+<text x="700" y="208" text-anchor="middle" class="label">ANTENNA END</text>
+<rect x="579" y="475" width="244" height="135" rx="8" fill="white" stroke="#abc7b7"/>
+<text x="700" y="514" text-anchor="middle" class="label">WIFI MODULE-461</text>
+<text x="700" y="547" text-anchor="middle" class="label">MK-QTWIFI-08(A)</text>
+<text x="700" y="580" text-anchor="middle" class="small">RTL8710BN · 2 MiB</text>
+<rect x="48" y="245" width="270" height="216" rx="14" fill="white" stroke="#b4c4ce" stroke-width="2"/>
+<text x="75" y="281" class="label">USB serial adapter</text>
+<text x="75" y="310" class="small">3.3 V TTL signalling</text>
+<text x="75" y="350" class="label">RX / RXD</text>
+<text x="75" y="390" class="label">TX / TXD</text>
+<text x="75" y="430" class="label">GND</text>
+<path d="M270 344 H380 V290 H520" class="wire" stroke="#297eb4"/>
+<path d="M270 384 H405 V330 H520" class="wire" stroke="#bd790e"/>
+<path d="M270 424 H430 V450 H520" class="wire" stroke="#47565f"/>
+<path d="M430 450 H480 V785 H1200 V714" class="wire" stroke="#47565f"/>
+<circle cx="430" cy="450" r="6" fill="#47565f"/>
+<rect x="972" y="554" width="300" height="160" rx="14" fill="white" stroke="#b4c4ce" stroke-width="2"/>
+<text x="998" y="590" class="label">Regulated 5 V supply</text>
+<text x="998" y="622" class="small">One module power source</text>
+<text x="1000" y="681" class="label">+5 V</text><text x="1160" y="681" class="label">GND / −</text>
+<path d="M1030 714 V753 H810 V699" class="wire" stroke="#c64541"/>
+<path d="M750 699 V785" class="wire" stroke="#47565f"/>
+<circle cx="750" cy="785" r="6" fill="#47565f"/>
+<rect x="48" y="515" width="398" height="198" rx="12" fill="#fff6de" stroke="#d8b555"/>
+<text x="72" y="549" class="label">Enter ROM download mode</text>
+<text x="72" y="583" class="small">1. Power off.</text>
+<text x="72" y="613" class="small">2. Temporarily link LOG_U_OUT to GND.</text>
+<text x="72" y="643" class="small">3. Power on, then REMOVE that link.</text>
+<text x="72" y="678" class="small">Normal boot: no jumper. BOOT is unused.</text>
+<path d="M520 290 H465 V351 M465 389 V450 H520" fill="none" stroke="#7b568e" stroke-width="3" stroke-dasharray="8 6"/>
+<path d="M465 389 L449 354" fill="none" stroke="#7b568e" stroke-width="3"/>
+<text x="342" y="487" class="small" fill="#7b568e">Temporary link</text>
+<text x="946" y="300" class="small">SWD, BOOT, KEY and NC:</text>
+<text x="946" y="330" class="small">leave disconnected.</text>
+<text x="946" y="380" class="small">TXD1/RXD1 at the bottom</text>
+<text x="946" y="410" class="small">are the appliance UART,</text>
+<text x="946" y="440" class="small">not the flashing UART.</text>
+<rect x="48" y="835" width="1224" height="110" rx="12" fill="#e8eff5"/>
+<text x="72" y="870" class="label">Appliance connector disconnected throughout bench work.</text>
+<text x="72" y="902" class="sub">5 V goes only to VIN. Never apply 5 V logic to UART pads. DTR/RTS stay disconnected.</text>
+<text x="72" y="929" class="small">ROM handshake: 1.5 Mbaud → bulk transfer: 115200 · normal LOG: 115200 8N1 · appliance UART: 9600 8N1</text>
+
+<rect x="508" y="281" width="25" height="18" class="pad"/><text x="546" y="296" class="label">LOG_U_OUT</text>
+<rect x="508" y="321" width="25" height="18" class="pad"/><text x="546" y="336" class="label">LOG_U_IN</text>
+<rect x="508" y="361" width="25" height="18" class="pad"/><text x="546" y="376" class="label">BOOT</text>
+<rect x="508" y="401" width="25" height="18" class="pad"/><text x="546" y="416" class="label">KEY</text>
+<rect x="508" y="441" width="25" height="18" class="pad"/><text x="546" y="456" class="label">GND</text>
+<rect x="867" y="281" width="25" height="18" class="pad"/><text x="854" y="296" text-anchor="end" class="small">SWD_CLK</text>
+<rect x="867" y="321" width="25" height="18" class="pad"/><text x="854" y="336" text-anchor="end" class="small">SWD_DATA</text>
+<rect x="867" y="361" width="25" height="18" class="pad"/><text x="854" y="376" text-anchor="end" class="small">NC</text>
+<rect x="867" y="401" width="25" height="18" class="pad"/><text x="854" y="416" text-anchor="end" class="small">NC</text>
+<rect x="867" y="441" width="25" height="18" class="pad"/><text x="854" y="456" text-anchor="end" class="small">NC</text>
+<text x="630" y="666" text-anchor="middle" class="small">TXD1</text><circle cx="630" cy="690" r="10" class="pad"/>
+<text x="690" y="666" text-anchor="middle" class="small">RXD1</text><circle cx="690" cy="690" r="10" class="pad"/>
+<text x="750" y="666" text-anchor="middle" class="small">GND</text><circle cx="750" cy="690" r="10" class="pad"/>
+<text x="810" y="666" text-anchor="middle" class="small">VIN</text><circle cx="810" cy="690" r="10" class="pad"/>
+</svg>

@@ -1,0 +1,20 @@
+Vendored upstream: ESPHome 2026.11.1.
+C++ runtime GPLv3; Python and other upstream files MIT; full text in LICENSE.
+Source: https://github.com/esphome/esphome/tree/2026.11.1/esphome/components/wifi
+
+provisioning.patch is a complete diff from that upstream to this repository's current
+implementation, including local additions. Apply from the components directory.
+The checked-in sources are authoritative. See docs/development.md and tests.
+
+Upstream SHA256 before local changes:
+dd949b1feee1a98b262128d84cb82a4868773385e98de7dfc5c6ea02b6da3753  __init__.py
+f3f7768c0b63d956aef9db2a4b1063d54ccd9195485d6236b5ee903994a448a7  automation.h
+21723eeb1d47b9fb37a8ca7633b7862bfb0fd1db1e488548f2418ff0368eb2d6  expected_disconnect.h
+031f47d6c8ee255b0fd75dc2785f199e777d1062a2a144260a10bfb69ef0238d  scan_list.h
+25c2f2810286895b4e4c242766a0b1e6c20b72ab7cc1d22af7c91f55fc5adcea  wifi_component.cpp
+dcd7906681be32b915f7c7388b0d53d6eb2fe2ebe9ed88478021d4c4248be6e2  wifi_component.h
+352de2b0bd89168ee4e09f3feb0fb78a357e95fdb6fd77e7e112c50af6e932f3  wifi_component_esp8266.cpp
+3ae720c619034f9aeb7c8cd2c35aff3e1cced5a713ded165ab69fb3ec9af90aa  wifi_component_esp_idf.cpp
+9bdc9cc1349b09cbdf4a01f04ca43327b9879dbd076b16c234df2ab48b7b7be6  wifi_component_libretiny.cpp
+ac6c303280d645618e33f6a76c8797a7412c9913b9d7e42c445d70d3d7869064  wifi_component_pico_w.cpp
+91d7c77f2ec0f19f24bf1e52ab1b4886c3eaacf60c95d327ce61e92853b4646b  wpa2_eap.py

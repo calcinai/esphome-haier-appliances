@@ -1,0 +1,4 @@
+*.patch -whitespace
+*.jpg binary
+*.bin binary
+*.uf2 binary

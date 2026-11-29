@@ -1,0 +1,459 @@
+# Fisher & Paykel DH8060C1 dryer — read-only, build-time ESPHome profile.
+# Live TypeID matches this dryer; the washer is a later target.
+# Official Haier dictionary v1.0.1
+# Panel-verified read corrections: ../panel-mappings.json (delay is minutes).
+# Source: https://resource.haigeek.com:443/download/resource/selfService/hardware/ugwfile/201c51890c31c308311100218001534700000000000000000000000000000040_20180607011746175.json
+# SHA256: 23b6b428e140f8f3bc616c2071cd0c9677e07a99e8a8bac53a9d6be2c9fa2368
+# MD5: 4f15ae13f86c868a3dad2d764acf1783
+# Offsets begin AFTER 6D01 or 7D01; exclude UART headers/checksum/CRC.
+# Live values received; exact field meanings still need panel comparison.
+# Temperature 2/3 are vendor NTC2/NTC3; their physical locations are unverified.
+# Enum labels and door polarity are not supplied: retain neutral flags/codes.
+# No controls, reset/test commands, or numeric range clamping.
+haier_appliance:
+  expected_type_id: "201c51890c31c308311100218001534700000000000000000000000000000040"
+  numeric_fields:
+    # Vendor property: runningMode
+    - name: "Running Mode Code"
+      offset: 1
+      shift: 1
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 1
+      value_map: {1: 1, 0: 2}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: dryCycle
+    - name: "Dry Cycle Code"
+      offset: 2
+      status_commands: [0x6D01, 0x7D01]
+      value_map: {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12, 13: 13, 14: 14, 15: 15, 16: 16, 17: 17, 18: 18, 19: 19, 20: 20, 21: 21, 22: 22, 23: 23, 24: 24, 25: 25, 26: 26, 27: 27, 28: 28}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: remainingResnTime
+    - name: "Delay Start Remaining"
+      offset: 4
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      scale: 0.016666666666666666
+      unit_of_measurement: "h"
+      device_class: duration
+      accuracy_decimals: 2
+
+    # Vendor property: remainingCycleTime
+    - name: "Time Remaining"
+      offset: 6
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      unit_of_measurement: "min"
+      device_class: duration
+      accuracy_decimals: 0
+
+    # Vendor property: remainingDryTime
+    - name: "Remaining Dry Time"
+      offset: 8
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      unit_of_measurement: "min"
+      device_class: duration
+      accuracy_decimals: 0
+
+    # Vendor property: dryLevel
+    - name: "Dry Level Code"
+      offset: 10
+      status_commands: [0x6D01, 0x7D01]
+      value_map: {1: 1, 2: 2, 3: 3, 4: 4, 5: 5}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: tempLevel
+    - name: "Temperature Level Code"
+      offset: 11
+      status_commands: [0x6D01, 0x7D01]
+      value_map: {0: 1, 1: 2, 2: 3, 3: 4}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: remainingWrinkleFreeTime
+    - name: "Remaining Wrinkle Free Time"
+      offset: 12
+      status_commands: [0x6D01, 0x7D01]
+      scale: 0.5
+      unit_of_measurement: "h"
+      device_class: duration
+      accuracy_decimals: 1
+
+    # Vendor property: dryRemind
+    - name: "Dry Reminder Code"
+      offset: 13
+      status_commands: [0x6D01, 0x7D01]
+      value_map: {0: 0, 1: 1, 2: 2, 3: 3}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: screenBrightnessLevel
+    - name: "Screen Brightness Level Code"
+      offset: 15
+      status_commands: [0x6D01, 0x7D01]
+      value_map: {0: 1, 1: 2, 2: 3}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: dryCycleState
+    - name: "Dry Cycle State Code"
+      offset: 16
+      status_commands: [0x6D01, 0x7D01]
+      value_map: {1: 1, 2: 2, 3: 3, 4: 4}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: dryPhase
+    - name: "Dry Phase Code"
+      offset: 17
+      status_commands: [0x6D01, 0x7D01]
+      value_map: {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6}
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: remainingStandbyTime
+    - name: "Remaining Standby Time"
+      offset: 18
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      unit_of_measurement: "min"
+      device_class: duration
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: wifiSignal
+    - name: "WiFi Signal Raw"
+      offset: 21
+      status_commands: [0x6D01, 0x7D01]
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: humidityADValue
+    - name: "Humidity ADC Raw"
+      offset: 24
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: outputTemperature
+    - name: "Output Temperature"
+      offset: 26
+      status_commands: [0x6D01, 0x7D01]
+      unit_of_measurement: "°C"
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+
+    # Vendor property: inputTemperature
+    - name: "Input Temperature"
+      offset: 27
+      status_commands: [0x6D01, 0x7D01]
+      unit_of_measurement: "°C"
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+
+    # Vendor property: ntc2
+    - name: "Temperature 2"
+      offset: 28
+      status_commands: [0x6D01, 0x7D01]
+      unit_of_measurement: "°C"
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+
+    # Vendor property: ntc3
+    - name: "Temperature 3"
+      offset: 29
+      status_commands: [0x6D01, 0x7D01]
+      unit_of_measurement: "°C"
+      device_class: temperature
+      accuracy_decimals: 0
+      state_class: measurement
+
+    # Vendor property: currentElectricityUsed
+    - name: "Cycle Energy"
+      offset: 30
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      scale: 0.01
+      unit_of_measurement: "kWh"
+      device_class: energy
+      accuracy_decimals: 2
+      state_class: total_increasing
+
+    # Vendor property: totalDryCycle
+    - name: "Total Dry Cycles"
+      offset: 32
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      accuracy_decimals: 0
+      state_class: total_increasing
+
+    # Vendor property: totalElectricityUsed
+    - name: "Total Energy"
+      offset: 34
+      byte_count: 4
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 32
+      scale: 0.01
+      unit_of_measurement: "kWh"
+      device_class: energy
+      accuracy_decimals: 2
+      state_class: total_increasing
+
+    # Vendor property: motorTotalRunTime
+    - name: "Motor Total Run Time"
+      offset: 38
+      byte_count: 4
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 32
+      unit_of_measurement: "min"
+      device_class: duration
+      accuracy_decimals: 0
+      state_class: total_increasing
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: heaterTotalRunTime
+    - name: "Heater Total Run Time"
+      offset: 42
+      byte_count: 4
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 32
+      unit_of_measurement: "min"
+      device_class: duration
+      accuracy_decimals: 0
+      state_class: total_increasing
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: swVersionWP
+    - name: "WP Software Version Raw"
+      offset: 46
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: swVersionUI
+    - name: "UI Software Version Raw"
+      offset: 48
+      byte_count: 3
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 24
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: dataBackup2
+    - name: "Reserved Data Backup 2"
+      offset: 51
+      status_commands: [0x6D01, 0x7D01]
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: swVersionPCB
+    - name: "PCB Software Version Raw"
+      offset: 52
+      byte_count: 2
+      status_commands: [0x6D01, 0x7D01]
+      bit_count: 16
+      accuracy_decimals: 0
+      entity_category: diagnostic
+      disabled_by_default: true
+
+  binary_fields:
+    # Vendor property: pauseOvertime
+    - name: "Pause Overtime Flag"
+      offset: 0
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: userPrompts
+    - name: "User Prompts Flag"
+      offset: 1
+      shift: 7
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: cycleInformation
+    - name: "Cycle Information Flag"
+      offset: 1
+      shift: 6
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: localChange
+    - name: "Local Change Flag"
+      offset: 1
+      shift: 5
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: drumLightStatus
+    - name: "Drum Light Status"
+      offset: 1
+      shift: 4
+      status_commands: [0x6D01, 0x7D01]
+      inverted: true
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: remoteCtrValid
+    - name: "Remote Control Valid"
+      offset: 1
+      shift: 3
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: childLockStatus
+    - name: "Child Lock"
+      offset: 1
+      shift: 2
+      status_commands: [0x6D01, 0x7D01]
+
+    # Vendor property: onOffStatus
+    - name: "Power Status Flag"
+      offset: 1
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: doorStatus
+    - name: "Door Status Flag"
+      offset: 3
+      shift: 3
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: cdFilterCleanFlag
+    - name: "CD Filter Clean Flag"
+      offset: 3
+      shift: 2
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: rolFilterCleanFlag
+    - name: "ROL Filter Clean Flag"
+      offset: 3
+      shift: 1
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: forceCoolFlag
+    - name: "Forced Cool Flag"
+      offset: 3
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: buzzerDisabled
+    - name: "Buzzer Disabled"
+      offset: 14
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: standbyTimeExtended
+    - name: "Standby Time Extended Flag"
+      offset: 20
+      shift: 1
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: forceDelete
+    - name: "Force Delete Flag"
+      offset: 20
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: doorSwitchStatus
+    - name: "Door Switch Status Flag"
+      offset: 23
+      shift: 6
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: waterSensorStatus
+    - name: "Water Sensor Status Flag"
+      offset: 23
+      shift: 5
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: lightStatus
+    - name: "Light Status"
+      offset: 23
+      shift: 4
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: pumpStatus
+    - name: "Pump Status"
+      offset: 23
+      shift: 3
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: fanStatus
+    - name: "Fan Status"
+      offset: 23
+      shift: 2
+      status_commands: [0x6D01, 0x7D01]
+      entity_category: diagnostic
+      disabled_by_default: true
+
+    # Vendor property: motorStatus
+    - name: "Drum Motor Running"
+      offset: 23
+      shift: 1
+      status_commands: [0x6D01, 0x7D01]
+      device_class: running
+
+    # Vendor property: compressorStatus
+    - name: "Compressor Running"
+      offset: 23
+      status_commands: [0x6D01, 0x7D01]
+      device_class: running

@@ -1,0 +1,73 @@
+--- a/ltchiptool/soc/ambz/util/ambztool.py
++++ b/ltchiptool/soc/ambz/util/ambztool.py
+@@ -214,6 +214,14 @@
+             raise RuntimeError(f"No NAK for Loud-Handshake mode: {resp!r}")
+ 
+     def change_baudrate(self, baudrate: int) -> None:
++        try:
++            self._change_baudrate_once(baudrate)
++        except (TimeoutError, RuntimeError) as error:
++            warning(f"ROM baud transition failed; resynchronizing control link: {error}")
++            # At most three target-baud attempts including the initial one.
++            self._rom_resync(baudrate, attempts=2)
++
++    def _change_baudrate_once(self, baudrate: int) -> None:
+         if self.s.baudrate == baudrate:
+             return
+         self.flush()
+@@ -230,6 +238,28 @@
+         self.set_baudrate(baudrate)
+         # enter Loud-Handshake to check if it still works
+         self.loud_handshake()
++
++    def _rom_resync(self, baudrate: int, attempts: int = 3) -> None:
++        """Reconnect the ROM control link only; never resend a memory transfer."""
++        if not 1 <= attempts <= 3:
++            raise ValueError("ROM resynchronization is limited to 1..3 attempts")
++        if baudrate not in AMBZ_BAUDRATE_TABLE:
++            raise ValueError(f"Unsupported baudrate: {baudrate}")
++        for attempt in range(1, attempts + 1):
++            try:
++                # Proven recovery sequence for this CP2102/RTL8710BN connection.
++                # CAN/handshake/CAN cancels transfer state; it carries no payload.
++                self.set_baudrate(AMBZ_DIAG_BAUDRATE)
++                self.disconnect()
++                sleep(0.2)
++                self.set_baudrate(AMBZ_ROM_BAUDRATE)
++                self.link()
++                self._change_baudrate_once(baudrate)
++                return
++            except (TimeoutError, RuntimeError) as error:
++                warning(f"ROM control resync {attempt}/{attempts} failed: {error}")
++                if attempt == attempts:
++                    raise
+ 
+     def expect_ack(self, doc: str) -> None:
+         resp = self.read(1)
+@@ -370,12 +400,8 @@
+         if (address >> 24) == 0x08:
+             # ROM ACK precedes its UART reset/flush; let that finish before SET_BAUD.
+             sleep(0.25)
+-            # back to ROM download mode baudrate
+-            self.set_baudrate(AMBZ_ROM_BAUDRATE)
+-            # change it again
+-            self.change_baudrate(prev_baudrate)
+-            # do handshake, as we're still in download mode
+-            self.loud_handshake()
++            # Resync only the control link after EOT, never the completed write.
++            self._rom_resync(prev_baudrate)
+         elif (address >> 24) == 0x10 and not ram_keep_baudrate:
+             # Diag_UART re-enabled (xmodem_uart_port_deinit())
+             # no handshake - download mode is over
+@@ -467,10 +493,7 @@
+ 
+         # UARTIMG_Download banner precedes receiver initialization in this ROM.
+         sleep(0.25)
+-        self.set_baudrate(AMBZ_ROM_BAUDRATE)
+-        self.loud_handshake()
+-        if prev_baudrate != AMBZ_ROM_BAUDRATE:
+-            self.change_baudrate(prev_baudrate)
++        self._rom_resync(prev_baudrate)
+         return resp
+ 
+ 

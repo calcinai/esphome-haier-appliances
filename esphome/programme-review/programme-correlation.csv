@@ -1,0 +1,34 @@
+appliance,standard_code,wire_code,programme
+Dryer,1,1,Everyday
+Dryer,2,2,Heavy
+Dryer,3,3,Delicate
+Dryer,4,4,Easy Iron
+Dryer,5,5,Bulky
+Dryer,6,6,Sports
+Dryer,7,7,Wool
+Dryer,8,8,Sheets
+Dryer,9,9,Towels
+Dryer,10,10,Cool Air
+Dryer,11,11,Time Dry
+Dryer,12,12,Rack Dry
+Dryer,13,13,Freshen
+Dryer,20,20,Jeans
+Dryer,25,25,Ultra Delicate
+Dryer,26,26,Outdoor
+Dryer,27,27,Soft Toys
+Dryer,28,28,Warm Up
+Washer,3,13,Drum Clean
+Washer,4,15,Quick 15
+Washer,5,27,Rinse
+Washer,6,28,Spin
+Washer,10,1,Cottons
+Washer,17,10,Wool
+Washer,19,16,Quick 30
+Washer,20,17,Heavy
+Washer,21,18,Sports
+Washer,23,21,Everyday
+Washer,24,22,Delicate
+Washer,49,49,Allergy
+Washer,58,58,Towels
+Washer,60,60,Easy Iron
+Washer,61,61,Bulky

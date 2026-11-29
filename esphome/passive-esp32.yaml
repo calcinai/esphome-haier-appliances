@@ -1,0 +1,78 @@
+# Generic Haier E++ transport. Add a matching model package for decoded entities.
+# Default passive dual-RX wiring keeps the stock module installed.
+substitutions:
+  device_name: appliance-local
+  device_friendly_name: Haier Appliance
+  appliance_rx_pin: GPIO33
+  module_rx_pin: GPIO32
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${device_friendly_name}
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [haier_appliance]
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Preserve observed key state when Wi-Fi or Home Assistant is unavailable.
+  reboot_timeout: 0s
+
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_encryption_key
+
+logger:
+  hardware_uart: UART0
+  baud_rate: 115200
+  level: DEBUG
+
+uart:
+  - id: appliance_uart
+    rx_pin: ${appliance_rx_pin}
+    baud_rate: 9600
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 1024
+  - id: module_uart
+    rx_pin: ${module_rx_pin}
+    baud_rate: 9600
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 1024
+
+haier_appliance:
+  id: appliance
+  uart_id: appliance_uart
+  module_uart_id: module_uart
+  mode: passive
+  poll_interval: 10s
+  response_timeout: 500ms
+  connected:
+    name: UART Connected
+  raw_status:
+    name: Raw Status
+  raw_alarm:
+    name: Raw Alarm
+  last_packet:
+    name: Last Packet
+  device_id:
+    name: Device ID
+  protocol_version:
+    name: Protocol Version
+  valid_frames:
+    name: Valid Frames
+  invalid_frames:
+    name: Invalid Frames

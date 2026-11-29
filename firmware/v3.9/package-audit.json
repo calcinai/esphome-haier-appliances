@@ -1,0 +1,63 @@
+{
+  "uf2_sha256": "e168cf435179dcc6334f2b6fa1bb2e7de4dba644e4dd59cb05036ed2fced637c",
+  "uf2_bytes": 1047552,
+  "schemes": {
+    "DEVICE_DUAL_1": {
+      "slot": 1,
+      "offset": 45056,
+      "end_exclusive": 568512,
+      "erase_end_exclusive": 569344,
+      "image_bytes": 523456,
+      "image_sha256": "d200a957dd26f9c74fdde183ce78285b6a843026962293f134c22a47f85e63b8",
+      "entry_address": 134495485,
+      "ram_destination": 268455936,
+      "declared_ram_bytes": 4672,
+      "included_ram_bytes": 4672,
+      "raw_ram_prefix_exact": true,
+      "separately_linked_slot_image_exact": true
+    },
+    "DEVICE_DUAL_2": {
+      "slot": 2,
+      "offset": 851968,
+      "end_exclusive": 1375424,
+      "erase_end_exclusive": 1376256,
+      "image_bytes": 523456,
+      "image_sha256": "814611353e890013dacc42bfc09ed86761a03426a5468d5efcd1a1233292794a",
+      "entry_address": 135302397,
+      "ram_destination": 268455936,
+      "declared_ram_bytes": 4672,
+      "included_ram_bytes": 4672,
+      "raw_ram_prefix_exact": true,
+      "separately_linked_slot_image_exact": true
+    },
+    "FLASHER_DUAL_1": {
+      "slot": 1,
+      "offset": 45056,
+      "end_exclusive": 568512,
+      "erase_end_exclusive": 569344,
+      "image_bytes": 523456,
+      "image_sha256": "d200a957dd26f9c74fdde183ce78285b6a843026962293f134c22a47f85e63b8",
+      "entry_address": 134495485,
+      "ram_destination": 268455936,
+      "declared_ram_bytes": 4672,
+      "included_ram_bytes": 4672,
+      "raw_ram_prefix_exact": true,
+      "separately_linked_slot_image_exact": true
+    },
+    "FLASHER_DUAL_2": {
+      "slot": 2,
+      "offset": 851968,
+      "end_exclusive": 1375424,
+      "erase_end_exclusive": 1376256,
+      "image_bytes": 523456,
+      "image_sha256": "814611353e890013dacc42bfc09ed86761a03426a5468d5efcd1a1233292794a",
+      "entry_address": 135302397,
+      "ram_destination": 268455936,
+      "declared_ram_bytes": 4672,
+      "included_ram_bytes": 4672,
+      "raw_ram_prefix_exact": true,
+      "separately_linked_slot_image_exact": true
+    }
+  },
+  "ready_for_review": true
+}

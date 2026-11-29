@@ -1,0 +1,20 @@
+name: Offline validation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y clang
+      - run: |
+          python -m venv .venv-build
+          .venv-build/bin/python -m pip install -r requirements-build.txt -r requirements-flash.txt
+          tools/test.sh

@@ -1,0 +1,142 @@
+# Tested v3.9 application; see docs/flashing.md before the first serial install.
+# Flash only after the module-specific layout/recovery checks are complete.
+# PA18 RX and PA23 TX are recovered from stock firmware, not guessed pad labels.
+esphome:
+  name: fpa-appliance
+  name_add_mac_suffix: true
+  build_path: ../../.build/appliance
+  friendly_name: Fisher and Paykel Appliance
+  project:
+    name: local.fisher_paykel_appliance
+    version: "3.9"
+  min_version: 2026.11.1
+  platformio_options:
+    # LibreTiny ignores UART rx_buffer_size; its actual ring is compile-time sized.
+    build_flags:
+      - -DLT_SERIAL_BUFFER_SIZE=1024
+  includes:
+    - uart-receiver-fix.h
+  on_boot:
+  - priority: 800
+    then:
+      - lambda: 'enable_appliance_uart_receiver();'
+  - priority: 500
+    then:
+      - lambda: |-
+          // Include a failed negotiation and its 5-second recovery backoff.
+          // Select entities before Wi-Fi/API discovery starts.
+          const uint32_t started = millis();
+          while (!id(appliance).has_selected_profile() && millis() - started < 15000) {
+            id(appliance).loop();
+            delay(1);
+          }
+          id(appliance).finalize_profile_visibility();
+  - priority: -100
+    then:
+      - lambda: |-
+          id(appliance).set_provisioning_handler([](bool start) {
+            return id(module_wifi).request_ap_provisioning(start);
+          });
+          id(appliance).set_network_status_provider([]() -> std::pair<uint8_t, uint8_t> {
+            if (captive_portal::global_captive_portal->is_active())
+              return {3, 1};
+            if (id(module_wifi).is_connected()) {
+              const int signal = std::max(0, std::min(100, int(id(module_wifi).wifi_rssi()) + 96));
+              return {2, static_cast<uint8_t>(signal)};
+            }
+            return {1, 0};
+          });
+
+rtl87xx:
+  board: generic-rtl8710bn-2mb-788k
+  framework:
+    version: 1.14.0
+    source: https://github.com/libretiny-eu/libretiny.git#v1.14.0
+
+external_components:
+  # Pinned Wi-Fi extension permits setup mode while retaining saved credentials.
+  - source:
+      type: local
+      path: deployment_components
+    components: [wifi, captive_portal]
+  - source:
+      type: local
+      path: components
+    components: [haier_appliance]
+
+packages:
+  models: !include packages/known-models.yaml
+
+wifi:
+  id: module_wifi
+  ap:
+    ssid: "F&P Appliance Setup"
+    ap_timeout: 0s
+  reboot_timeout: 0s
+
+captive_portal:
+
+# The commissioning component requires encrypted OTA using the saved device key.
+ota:
+  - platform: esphome
+
+api:
+  reboot_timeout: 0s
+  encryption: {}
+
+# Diagnostic LOG UART2 is separate from appliance UART0.
+logger:
+  hardware_uart: UART2
+  baud_rate: 115200
+  level: INFO
+  logs:
+    wifi: WARN
+
+button:
+  - platform: template
+    name: Wi-Fi Setup
+    entity_category: config
+    on_press:
+      - lambda: 'id(module_wifi).request_ap_provisioning(true);'
+
+uart:
+  id: appliance_uart
+  rx_pin: PA18
+  tx_pin: PA23
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1024
+
+haier_appliance:
+  id: appliance
+  uart_id: appliance_uart
+  mode: active
+  enable_controls: true
+  control_status:
+    name: Last Command Result
+  poll_interval: 10s
+  response_timeout: 500ms
+  connected:
+    name: UART Connected
+  raw_status:
+    name: Raw Status
+    disabled_by_default: true
+  raw_alarm:
+    name: Raw Alarm
+    disabled_by_default: true
+  last_packet:
+    name: Last Packet
+    disabled_by_default: true
+  device_id:
+    name: Device ID
+    disabled_by_default: true
+  protocol_version:
+    name: Protocol Version
+  detected_model:
+    name: Detected Appliance Model
+  valid_frames:
+    name: Valid Frames
+  invalid_frames:
+    name: Invalid Frames
