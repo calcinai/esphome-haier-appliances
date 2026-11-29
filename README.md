@@ -6,6 +6,12 @@ Local Home Assistant integration for appliances using the Haier E++ serial proto
 
 The name is broader than laundry because the transport is reusable. Appliance-specific decoding and commands still require an exact model dictionary and validation. This is not a universal Haier firmware image.
 
+## How this came about
+
+F&P promised an app when I bought these machines, then eventually told me they weren't going to make one. I'd already spent some time reverse engineering the factory firmware and got as far as commissioning the washing machine and dryer and pointing them at a different cloud/MQTT host. Certificate pinning was where I got stuck. I tried a few things after the eMudhra leaks too, but could never get either machine to actually do anything through it.
+
+Most of the replacement firmware here was done with Codex. It did most of the protocol work and coding. I did the wiring, tested it on the machines, went through all the programmes, and kept pointing out things that were wrong or annoying in Home Assistant.
+
 ## What is included
 
 - ESPHome external component: E++ framing, CRC/XOR negotiation, live TypeID detection, model-specific sensors and controls.

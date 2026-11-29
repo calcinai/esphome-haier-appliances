@@ -101,3 +101,5 @@ The restoration tool verifies the backup and physical module, requires the live 
 Power-cycle normally only after full verification. A changed bootloader/calibration, missing identity backup or unreadable flash needs manual investigation; this tool deliberately refuses those cases. The generic restoration wrapper has offline fault-injection coverage but has not been exercised as a full factory restoration on an appliance.
 
 For later ESPHome updates use [encrypted OTA](development.md#ota-updates), not the first-install script. There was no verified path from factory firmware to this image without opening/removing the module: stock cloud OTA is not ESPHome OTA, and a Wi-Fi reset does not expose the ROM loader over the network.
+
+The owner's earlier factory-firmware work did achieve commissioning and redirection to a different cloud/MQTT host. Certificate pinning remained unresolved and appliance commands did not work through that route. That result establishes commissioning, not a method of installing this image; see [the earlier-work notes](protocol.md#earlier-work-with-the-factory-firmware).

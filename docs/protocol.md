@@ -4,6 +4,10 @@ This implementation combines the original module's transport code, Haier's exact
 
 The two stock module applications were identical. They cache and forward largely opaque appliance attributes to the vendor stack, while the server/SDK dictionary supplies semantic mappings. It is therefore possible to recover a generic local transport from firmware, but programme labels, optional capabilities and physical command effects need model-specific evidence.
 
+## Earlier work with the factory firmware
+
+Before this replacement firmware, the owner had already reverse-engineered enough of the factory firmware to commission both appliances and point them at a different cloud/MQTT host. Certificate pinning remained a blocker, and that route did not produce working appliance commands. These are observations from the owner's earlier work; the procedure has not been reproduced or packaged in this repository. Factory commissioning and endpoint redirection should therefore not be described as impossible, or confused with working control or a verified way to install ESPHome over stock OTA.
+
 ## Transport
 
 Appliance UART0 uses **PA23 TX / PA18 RX, 9600 8N1**. Diagnostic LOG UART2 is separate. The portable reference is [haier_uart.py](../protocol/haier_uart.py); production firmware uses [haier_codec.h](../esphome/components/haier_appliance/haier_codec.h).
