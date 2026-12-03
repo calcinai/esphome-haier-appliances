@@ -546,7 +546,9 @@ void control_tests() {
   HaierNumber speed;
   encrypted.appliance.set_auto_detect_profile(true);
   encrypted.appliance.add_profile(0,std::string(64,'1'),"Test washer");
-  encrypted.appliance.add_control(&speed,"Spin",0,0x5d19,0,1600,10,10,0,{},0,1,0,8,{0x6d01});
+  binary_sensor::BinarySensor remote_off;
+  remote_off.publish_state(false);
+  encrypted.appliance.add_control(&speed,"Spin",0,0x5d19,0,1600,10,10,0,{},0,1,0,8,{0x6d01},false,&remote_off);
   encrypted.capabilities(0,true);
   auto key=encrypted.appliance.key();
   encrypted.bus.frame(0x05,{},0xc0,&key);encrypted.tick();
@@ -555,7 +557,21 @@ void control_tests() {
   assert(speed.state==1200 && encrypted.appliance.queue_control(0,1400));encrypted.tick();
   auto write=encrypted.bus.sent(encrypted.bus.tx.size()-1,&key);
   assert(write.flags==0xc0 && write.payload==std::vector<uint8_t>({0x5d,0x19,0,140}));
-  encrypted.bus.frame(0x03,{},0xc0,&key);encrypted.tick();
+  text_sensor::TextSensor rejection;
+  encrypted.appliance.set_control_status(&rejection);
+  for (auto reason : {0x0f, 0x10, 0x09}) {
+    encrypted.bus.frame(0x03,{0,static_cast<uint8_t>(reason)},0xc0,&key);
+    encrypted.tick();
+    const char *expected = reason == 0x0f ? "enable Remote mode" :
+                           reason == 0x10 ? "door opened" : "rejected by appliance";
+    assert(rejection.state.find(expected) != std::string::npos);
+    if (reason == 0x09) assert(rejection.state.find("0009") != std::string::npos &&
+                               rejection.state.find("Remote mode is off") != std::string::npos);
+    encrypted.bus.frame(0x02,{0x6d,1,120},0xc0,&key); encrypted.tick();
+    if (reason != 0x09) {
+      assert(encrypted.appliance.queue_control(0,1400)); encrypted.tick();
+    }
+  }
   assert(speed.state==1200 && encrypted.appliance.ready());
   encrypted.appliance.set_mode_active(false);
   assert(!encrypted.appliance.queue_control(0,1000));
@@ -584,31 +600,93 @@ void running_toggle_tests() {
     Rig r(true);
     HaierSelect mode;
     HaierSwitch running;
+    binary_sensor::BinarySensor remote, cycle;
+    text_sensor::TextSensor result;
+    r.appliance.set_control_status(&result);
     mode.set_values({1,2});
     const uint8_t offset = command == 0x5d02 ? 1 : 5;
     const uint8_t shift = command == 0x5d02 ? 1 : 7;
     r.appliance.set_auto_detect_profile(true);
     r.appliance.add_profile(0,std::string(64,'1'),"Running toggle test");
-    r.appliance.add_control(&mode,"Run State",0,command,1,2,1,1,0,{{1,1},{0,2}},offset,1,shift,1,{0x6d01,0x7d01});
-    r.appliance.add_control(&running,"Running",0,command,0,1,1,1,0,{{1,1},{0,0}},offset,1,shift,1,{0x6d01,0x7d01});
+    const uint8_t remote_shift = command == 0x5d02 ? 3 : 1;
+    r.appliance.add_binary_field(&remote, offset, 1, remote_shift, false, {0x6d01,0x7d01}, 0);
+    r.appliance.add_binary_field(&cycle, offset, 1, shift, false, {0x6d01,0x7d01}, 0);
+    r.appliance.add_control(&mode,"Run State",0,command,1,2,1,1,0,{{1,1},{0,2}},offset,1,shift,1,{0x6d01,0x7d01},false,&remote,true);
+    r.appliance.add_control(&running,"Running",0,command,0,1,1,1,0,{{1,1},{0,0}},offset,1,shift,1,{0x6d01,0x7d01},false,&remote,true,&cycle);
+    assert(!r.appliance.has_visible_cycle_control());
+    r.appliance.press_start_pause();
+    assert(result.state.find("waiting for appliance identification") != std::string::npos);
     running.control(true); assert(r.bus.tx.size()==1); // No identity, no write.
     r.capabilities();r.bus.frame(0x71,std::vector<uint8_t>(32,0x11));r.tick();
+    r.appliance.finalize_profile_visibility();
+    assert(r.appliance.has_visible_cycle_control());
+    r.appliance.press_start_pause();
+    assert(result.state.find("waiting for current cycle status") != std::string::npos);
     std::vector<uint8_t> idle(8,0);idle[0]=0x6d;idle[1]=1;
-    auto active=idle;active[2+offset]=1<<shift;
+    assert(!r.appliance.queue_control(0,1));
+    assert(result.state.find("waiting for Remote mode") != std::string::npos);
+    auto enabled = idle;
+    enabled[2+offset] |= 1 << remote_shift;
+    auto active = enabled;
+    active[2+offset] |= 1 << shift;
     r.bus.frame(0x02,idle);r.tick();
     assert(running.has_state() && !running.state && mode.selected==1);
-    running.control(true);r.tick();
-    assert(!running.state && mode.selected==1); // Never optimistic.
+    r.appliance.press_start_pause();
+    assert(result.state.find("enable Remote mode") != std::string::npos);
+    assert(!r.appliance.queue_control(0,1) && !r.appliance.queue_control(1,1));
+    assert(result.state.find("enable Remote mode") != std::string::npos);
+    r.bus.frame(0x02,enabled); r.tick();
+    // A panel change after enqueueing still wins before the UART write.
+    assert(r.appliance.queue_control(1,1));
+    const size_t sent_before = r.bus.tx.size();
+    r.bus.frame(0x02,idle); r.tick();
+    assert(r.bus.tx.size() == sent_before && result.state.find("enable Remote mode") != std::string::npos);
+    r.bus.frame(0x02,enabled); r.tick();
+    // Management traffic keeps the UART connected even when Remote status ages out.
+    test_now += 15001;
+    r.bus.frame(0xf0);
+    r.tick();
+    r.appliance.press_start_pause();
+    assert(result.state.find("waiting for current cycle status") != std::string::npos);
+    assert(r.appliance.queue_control(1,1));
+    size_t stale_start = r.bus.tx.size();
+    // Finish any management/status transaction triggered by the elapsed clock.
+    if (r.appliance.expected() == 0x05) { r.bus.frame(0x05); r.tick(); }
+    r.tick();
+    assert(r.bus.sent(r.bus.tx.size()-1).payload == std::vector<uint8_t>({0x4d,1}));
+    r.bus.frame(0x02,idle); r.tick();
+    assert(result.state.find("enable Remote mode") != std::string::npos);
+    for (size_t i = stale_start; i < r.bus.tx.size(); ++i) {
+      const auto frame = r.bus.sent(i);
+      assert(frame.payload.empty() || frame.payload[0] != 0x5d);
+    }
+    r.bus.frame(0x02,enabled); r.tick();
+    // The panel started the cycle after the button was pressed. Do not reverse direction.
+    r.appliance.press_start_pause();
+    const auto before_panel_change = r.bus.tx.size();
+    r.bus.frame(0x02,active); r.tick();
+    assert(r.bus.tx.size()==before_panel_change && result.state.find("cycle status changed") != std::string::npos);
+    r.bus.frame(0x02,enabled); r.tick();
+    r.appliance.press_start_pause();
+    r.appliance.press_start_pause();
+    assert(result.state.find("another command is pending") != std::string::npos);
+    r.tick();
+    assert(!cycle.state);
+    assert(!running.state && mode.selected==1 && !cycle.state); // Never optimistic.
     assert(r.bus.sent(r.bus.tx.size()-1).payload==std::vector<uint8_t>({0x5d,static_cast<uint8_t>(command),0,1}));
     r.bus.frame(0x02,active);r.tick();
     assert(running.state && mode.selected==0);
     r.bus.frame(0x02,active);r.tick(); // Drain confirmation poll.
-    running.control(false);r.tick();
+    active[2+offset] &= ~(1 << remote_shift);
+    r.bus.frame(0x02,active); r.tick();
+    assert(!remote.state && running.state);
+    assert(cycle.has_state() && cycle.state);
+    r.appliance.press_start_pause();r.tick();
     assert(running.state);
     assert(r.bus.sent(r.bus.tx.size()-1).payload==std::vector<uint8_t>({0x5d,static_cast<uint8_t>(command),0,0}));
     r.bus.frame(0x02,idle);r.tick();
-    assert(!running.state && mode.selected==1);
-    r.appliance.force_restart();assert(!running.has_state() && !mode.has_state());
+    assert(!running.state && mode.selected==1 && !cycle.state);
+    r.appliance.force_restart();assert(!running.has_state() && !mode.has_state() && !cycle.has_state());
   }
 }
 
@@ -690,6 +768,50 @@ void profile_visibility_tests() {
   }
 }
 
+void late_identity_and_queue_tests() {
+  const std::vector<uint8_t> type_id(32, 0x11);
+  std::vector<uint8_t> hint;
+  for (bool second_boot : {false, true}) {
+    Rig r(true);
+    HaierNumber first, second;
+    text_sensor::TextSensor result;
+    r.appliance.set_auto_detect_profile(true);
+    r.appliance.set_control_status(&result);
+    r.appliance.add_profile(0, std::string(64, '1'), "Known appliance");
+    r.appliance.add_control(&first,"First",0,0x5d03,0,10,1,1,0,{},0,1,0,8,{0x6d01});
+    r.appliance.add_control(&second,"Second",0,0x5d04,0,10,1,1,0,{},0,1,0,8,{0x6d01});
+    r.appliance.finalize_profile_visibility(hint);
+    assert(first.is_internal() == !second_boot);
+    assert(!r.appliance.queue_control(0, 2));
+    unsigned rediscoveries = 0;
+    r.appliance.set_rediscovery_handler([&](const std::vector<uint8_t> &id) {
+      ++rediscoveries;
+      hint = id;
+    });
+    r.capabilities();
+    r.bus.frame(0x71, type_id);
+    r.tick();
+    assert(rediscoveries == (second_boot ? 0 : 1) && hint == type_id);
+    r.bus.frame(0x02, {0x6d,1,1});
+    r.tick();
+    if (!second_boot) continue;
+    assert(r.appliance.queue_control(0, 2));
+    r.tick();
+    assert(r.bus.sent(r.bus.tx.size()-1).payload == std::vector<uint8_t>({0x5d,3,0,2}));
+    assert(r.appliance.queue_control(1, 3));
+    r.bus.frame(0x03, {0,0x0e});
+    r.tick();
+    assert(result.state.find("First: rejected") == 0);
+    assert(r.bus.sent(r.bus.tx.size()-1).payload == std::vector<uint8_t>({0x4d,1}));
+    r.bus.frame(0x02, {0x6d,1,1});
+    r.tick();
+    assert(r.bus.sent(r.bus.tx.size()-1).payload == std::vector<uint8_t>({0x5d,4,0,3}));
+    r.bus.frame(0x02, {0x6d,1,3});
+    r.tick();
+    assert(result.state == "Second: confirmed by reported value");
+  }
+}
+
 void control_availability_tests() {
   // Check API notifications as well as local flags; real Switch deduplicates publishes.
   for (bool value : {false, true}) {
@@ -738,7 +860,14 @@ int main() {
   control_tests();
   select_tests();
   running_toggle_tests();
+  assert(washer_remaining_minutes(0) == 0);
+  assert(washer_remaining_minutes(0x011e) == 90);
+  assert(washer_remaining_minutes(0x003b) == 59 && washer_remaining_minutes(0x0100) == 60);
+  assert(washer_remaining_minutes(0x183b) == 1499);
+  assert(std::isnan(washer_remaining_minutes(0x013c)) && std::isnan(washer_remaining_minutes(0x1900)));
+  assert(std::isnan(washer_remaining_minutes(0xffff)) && std::isnan(washer_remaining_minutes(NAN)));
   profile_visibility_tests();
+  late_identity_and_queue_tests();
   control_availability_tests();
   std::cout << "Runtime simulations passed: transport/management state machines, provisioning callbacks, live multi-profile selection, all 50 DH8060C1 fields, bounds/maps/scaling, identity mismatch, stale-state invalidation and passive zero writes\n";
 }

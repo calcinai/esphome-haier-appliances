@@ -56,6 +56,9 @@ struct Component {
  void mark_failed(){failed=true;loop_enabled=false;}void disable_loop(){loop_enabled=false;}void enable_loop(){loop_enabled=true;}
  void defer(std::function<void()> f){deferred.push_back(f);}
  void set_timeout(const char *name,unsigned,std::function<void()> f){timers[name]=f;}
+ void set_interval(const char *name,unsigned,std::function<void()> f){timers[name]=f;}
+ void cancel_interval(const char *name){timers.erase(name);}
+ void cancel_timeout(const char *name){timers.erase(name);}
  void drain(){auto list=std::move(deferred);deferred.clear();for(auto &f:list)f();}
  void fire(const char *name){auto f=timers.at(name);timers.erase(name);f();}
 };
@@ -87,7 +90,7 @@ namespace api {struct SavedNoisePsk{noise::psk_t psk;};struct APIServer:Componen
 namespace wifi {
 struct SavedWifiSettings{char ssid[33]{};char password[65]{};};
 struct Scan {std::string get_ssid()const{return "Test WiFi";}int get_rssi()const{return -40;}};
-struct WiFiComponent {unsigned setup_requests{0};int wifi_soft_ap_ip(){return 1;}std::vector<Scan> scans;const auto&get_scan_result(){return scans;}void set_boot_ap_provisioning(bool start){setup_requests+=start;}bool request_ap_provisioning(bool){++setup_requests;return true;}};
+struct WiFiComponent {bool connected{false};bool is_connected()const{return connected;}unsigned setup_requests{0};int wifi_soft_ap_ip(){return 1;}std::vector<Scan> scans;const auto&get_scan_result(){return scans;}void set_boot_ap_provisioning(bool start){setup_requests+=start;}bool request_ap_provisioning(bool){++setup_requests;return true;}};
 inline WiFiComponent wifi;inline WiFiComponent *global_wifi_component=&wifi;
 struct ScanResultsLock{explicit ScanResultsLock(WiFiComponent*){}};
 inline bool should_show_scan_entry(const std::vector<Scan>&,const Scan&,bool&auth){auth=true;return true;}

@@ -1,5 +1,17 @@
 # Validation record and remaining work
 
+## v3.14 hardware check, 3 December 2026
+
+The WH1260F1 washing machine and DH8060C1 dryer both booted the [packaged v3.14 UF2](../firmware/v3.14/) over encrypted OTA. Its SHA256 is `61ad7775c1d19bbcc2bc93c722a582721f3a77d9b2f1bff1e7f8152e7fe79a8e`. Both modules reported the correct appliance identity and a working UART after reboot.
+
+Home Assistant discovered Start⁄Pause, Cycle Status, Run State and the three-step display brightness slider on both appliances. On the washing machine, the API also advertised both dosing sliders, the soil slider, and the panel temperature and spin speed choices. The dryer still reported Running after the Wi-Fi module rebooted. These checks verified discovery and live readback. The hardware checks did not exercise every command or a first serial installation of this version.
+
+## v3.11 hardware check, 3 December 2026
+
+The DH8060C1 dryer and WH1260F1 washing machine both accepted the same encrypted OTA image and reconnected to Home Assistant with their existing pairing keys. The update ran after the end of each appliance's previous cycle. Its UF2 SHA256 was `83202613f7730456af9805cd034957ab8b9ff6548eaf9708876af0259c570508`.
+
+Both modules identified their appliance and exchanged valid UART frames. Home Assistant received Remote Mode and one Time Remaining value for each appliance. The dryer reported a running countdown and the washing machine reported its idle programme duration. Live checks used state subscriptions only. Start permission, rejection handling and Wi-Fi commissioning recovery were exercised in the host tests.
+
 ## Hardware release v3.9 — 29 November 2026
 
 Exact installed UF2 SHA256:

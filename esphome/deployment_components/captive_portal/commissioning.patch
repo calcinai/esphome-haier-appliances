@@ -71,7 +71,7 @@
      # wifi component guard them with a lock on multi-threaded platforms.
 --- a/captive_portal/captive_index.h
 +++ b/captive_portal/captive_index.h
-@@ -1,156 +1,185 @@
+@@ -1,156 +1,186 @@
  #pragma once
 -// Generated from https://github.com/esphome/esphome-webserver
 -
@@ -396,19 +396,20 @@
 +  138,63,141,183,93,51,208,114,40,122,170,198,29,106,27,242,9,122,14,125,60,122,176,238,
 +  21,129,123,83,185,48,229,15,71,246,53,99,119,109,180,143,88,78,241,175,221,87,92,37,
 +  183,103,150,110,223,104,71,30,63,203,81,162,230,69,164,170,123,209,8,29,182,181,204,16,
-+  193,87,117,229,104,144,178,244,121,215,89,184,224,85,200,133,127,69,226,199,80,174,31,164,
-+  156,101,130,237,182,138,9,67,45,14,65,142,100,210,211,183,123,123,147,246,121,232,48,44,
-+  250,185,79,220,155,208,188,120,70,78,243,23,233,236,15,148,154,254,161,199,157,195,244,84,
-+  204,61,226,167,82,7,148,67,13,89,197,68,57,84,247,212,110,142,54,252,215,199,125,155,
-+  254,254,69,77,229,50,50,54,193,170,77,229,139,23,207,72,12,5,100,215,190,20,22,120,
-+  95,251,81,151,99,132,101,119,236,149,178,51,233,183,214,204,248,222,174,137,203,15,200,187,
-+  13,23,33,203,6,150,221,134,27,106,217,122,123,173,91,19,253,86,175,104,187,120,104,123,
-+  160,53,222,88,25,244,110,51,204,159,105,250,110,140,207,254,27,205,120,107,149,121,219,74,
-+  73,241,138,95,187,189,188,178,216,110,32,247,122,165,21,192,193,54,88,100,106,174,207,51,
-+  208,0,191,244,122,59,191,29,124,254,21,200,163,108,215,114,151,126,90,44,187,106,39,125,
-+  207,89,123,122,87,137,167,185,113,251,122,78,151,109,97,199,129,158,134,110,74,140,122,59,
-+  91,167,87,73,247,119,208,118,207,155,131,182,253,55,23,109,251,175,31,255,31,168,52,93,
-+  107,14,41,0,0,
++  193,87,117,229,104,144,178,244,121,215,89,60,21,60,95,188,155,218,215,209,66,156,123,100,
++  32,25,77,94,91,244,87,7,175,107,252,226,67,79,133,246,197,199,62,218,165,105,94,158,
++  30,245,53,150,108,182,219,42,236,12,117,81,132,106,82,155,94,215,221,243,158,180,47,80,
++  135,149,239,231,110,119,207,78,243,226,165,186,80,59,251,3,213,172,127,232,253,232,48,3,
++  22,115,143,40,176,212,100,229,104,70,226,50,23,15,213,61,117,180,163,13,255,245,113,165,
++  167,191,127,81,83,185,140,140,205,225,106,223,250,226,197,51,18,67,49,223,117,72,133,5,
++  222,215,126,55,102,24,96,217,29,123,165,236,76,250,57,55,51,190,183,235,19,243,3,242,
++  134,198,69,200,18,142,37,208,225,134,186,194,222,94,119,216,68,75,215,43,58,59,30,218,
++  30,232,190,55,86,6,61,13,13,243,151,160,190,27,227,179,255,70,51,222,90,101,222,182,
++  82,181,188,226,7,117,47,47,94,182,225,200,189,94,233,54,112,176,13,22,153,154,235,243,
++  12,76,195,143,201,222,206,111,7,95,152,5,82,53,219,117,245,165,95,47,203,174,218,73,
++  223,115,214,158,222,85,110,107,110,220,190,158,211,101,91,216,113,160,109,162,203,24,163,222,
++  206,214,233,225,211,253,29,180,221,11,234,160,109,255,89,71,219,254,3,203,255,7,171,109,
++  4,166,113,41,0,0,
 +};
 +}
 --- a/captive_portal/captive_portal.cpp
@@ -432,7 +433,7 @@
    char mac_s[MAC_ADDRESS_PRETTY_BUFFER_SIZE];
    const char *mac_str = get_mac_address_pretty_into_buffer(mac_s);
  #ifdef USE_ESP8266
-@@ -54,35 +57,190 @@
+@@ -54,35 +57,212 @@
  #endif
      }
    }
@@ -468,6 +469,13 @@
 +// reads it; keeping one record avoids mismatched API/OTA identities after power loss.
 +static constexpr uint32_t API_KEY_PREF = 88491486UL;
 +static constexpr uint32_t WIFI_PREF = 88491487UL;
++static constexpr uint32_t WIFI_JOIN_PENDING_PREF = 0x4650574a;
++
++bool CaptivePortal::save_join_pending_(bool pending) {
++  auto pref = global_preferences->make_preference<bool>(WIFI_JOIN_PENDING_PREF, true);
++  bool verified;
++  return pref.save(&pending) && global_preferences->sync() && pref.load(&verified) && verified == pending;
++}
 +
 +std::string CaptivePortal::token_(uint32_t window) const {
 +  return this->boot_nonce_ + ":" + std::to_string(window);
@@ -493,6 +501,21 @@
 +  this->paired_.store(paired);
 +  if (paired) {
 +    this->key_ = saved.psk;
++    bool pending = false;
++    auto pref = global_preferences->make_preference<bool>(WIFI_JOIN_PENDING_PREF, true);
++    if (pref.load(&pending) && pending) {
++      this->set_interval("confirm_wifi_join", 2000, [this]() {
++        if (wifi::global_wifi_component->is_connected() && this->save_join_pending_(false)) {
++          this->cancel_interval("confirm_wifi_join");
++          this->cancel_timeout("retry_wifi_setup");
++        }
++      });
++      // Offer one bounded retry window on this boot while the submitted network is unconfirmed.
++      this->set_timeout("retry_wifi_setup", 60000, [this]() {
++        if (!wifi::global_wifi_component->is_connected() && !this->is_active())
++          wifi::global_wifi_component->request_ap_provisioning(true);
++      });
++    }
 +    // Safe mode constructs OTA and this portal, but no API server.
 +    if (api::global_api_server != nullptr)
 +      api::global_api_server->set_noise_psk(this->key_.data());
@@ -522,7 +545,7 @@
 +    this->job_.store(Job::IDLE);
 +    return;
 +  }
-+  if (new_pairing && (this->paired_.load() || !this->save_key_(key))) {
++  if (!this->save_join_pending_(true) || (new_pairing && (this->paired_.load() || !this->save_key_(key)))) {
 +    this->job_.store(Job::ERROR);
 +    return;
 +  }
@@ -642,7 +665,7 @@
    this->base_->init();
    if (!this->initialized_) {
      this->base_->add_handler_without_auth(this);
-@@ -91,7 +249,7 @@
+@@ -91,7 +271,7 @@
    this->dns_.start(wifi::global_wifi_component->wifi_soft_ap_ip());
  
    this->initialized_ = true;
@@ -651,7 +674,7 @@
  
    // Enable loop() now that captive portal is active
    this->enable_loop();
-@@ -100,6 +258,22 @@
+@@ -100,6 +280,22 @@
  }
  
  void CaptivePortal::handleRequest(AsyncWebServerRequest *req) {
@@ -674,7 +697,7 @@
  #ifdef USE_ESP32
    char url_buf[AsyncWebServerRequest::URL_BUF_SIZE];
    StringRef url = req->url_to(url_buf);
-@@ -110,7 +284,14 @@
+@@ -110,7 +306,14 @@
      this->handle_config(req);
      return;
    } else if (url == ESPHOME_F("/wifisave")) {
@@ -690,7 +713,7 @@
      return;
    }
  
-@@ -123,7 +304,18 @@
+@@ -123,7 +326,18 @@
  #else
    response->addHeader(ESPHOME_F("Content-Encoding"), ESPHOME_F("br"));
  #endif
@@ -709,7 +732,7 @@
  }
  
  CaptivePortal::CaptivePortal(web_server_base::WebServerBase *base) : base_(base) { global_captive_portal = this; }
-@@ -131,7 +323,9 @@
+@@ -131,7 +345,9 @@
    // Before WiFi
    return setup_priority::WIFI + 1.0f;
  }
@@ -731,7 +754,7 @@
  
  namespace esphome::captive_portal {
  
-@@ -17,31 +19,41 @@
+@@ -17,31 +19,42 @@
    void loop() override { this->dns_.loop(); }
    float get_setup_priority() const override;
    void start();
@@ -778,6 +801,7 @@
 +  ESPPreferenceObject key_pref_;
 +  std::string boot_nonce_;
 +  std::string token_(uint32_t window) const;
++  bool save_join_pending_(bool pending);
 +  bool save_key_(const std::array<uint8_t, 32> &key);
 +  void apply_settings_(uint32_t window, std::string ssid, std::string password,
 +                       std::array<uint8_t, 32> key, bool new_pairing);
@@ -866,7 +890,7 @@
 +$('show-password').onchange=()=>{$('psk').type=$('show-password').checked?'text':'password'};
 +$('copy').onclick=async()=>{try{if(navigator.clipboard&&globalThis.isSecureContext){await navigator.clipboard.writeText($('key').value)}else{$('key').focus();$('key').select();$('key').setSelectionRange(0,$('key').value.length);if(!document.execCommand('copy'))throw Error('Select the key above and choose Copy.')}notice('Key copied. Save it in your password manager.')}catch(error){notice(error.message,true)}};
 +$('download').onclick=()=>{const blob=new Blob([recovery()],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='fpa-'+config.mac.replace(/:/g,'').toLowerCase()+'-recovery.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);notice('Save the recovery file in Files or your password manager.')};
-+async function submitAction(path,fields){if(actionRunning)return;actionRunning=true;$('connect').disabled=true;$('reset').disabled=true;try{const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...fields,token:config.token})});if(!response.ok)throw Error(await response.text());notice('Saving settings…');for(let attempt=0;attempt<12;attempt++){await new Promise(resolve=>setTimeout(resolve,250));const state=await getConfig();if(state.job==='error'){if(state.paired)config.paired=true;throw Error('Settings could not be saved. Keep your recovery key and retry.');}if(state.job==='restarting'){if(path==='/factory-reset'){$('setup').hidden=true;$('factory').hidden=true;$('next').hidden=true;$('reload').hidden=false;notice('Factory reset complete. The appliance is restarting. Rejoin F&P Appliance Setup, then reload this page to generate a new key.')}else{$('next').hidden=false;$('factory').hidden=true;notice('Saved. The appliance is restarting and joining your Wi-Fi. Keep the recovery key shown above.')}return}}throw Error('Still waiting for confirmation. Keep your recovery key; reload after the device reconnects.')}catch(error){notice(error.message,true);actionRunning=false;$('connect').disabled=false;$('reset').disabled=false}}
++async function submitAction(path,fields){if(actionRunning)return;actionRunning=true;$('connect').disabled=true;$('reset').disabled=true;try{const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...fields,token:config.token})});if(!response.ok)throw Error(await response.text());notice('Saving settings…');for(let attempt=0;attempt<12;attempt++){await new Promise(resolve=>setTimeout(resolve,250));const state=await getConfig();if(state.job==='error'){if(state.paired)config.paired=true;throw Error('Settings could not be saved. Keep your recovery key and retry.');}if(state.job==='restarting'){if(path==='/factory-reset'){$('setup').hidden=true;$('factory').hidden=true;$('next').hidden=true;$('reload').hidden=false;notice('Factory reset complete. The appliance is restarting. Rejoin F&P Appliance Setup, then reload this page to generate a new key.')}else{$('next').hidden=false;$('factory').hidden=true;notice('Saved. The appliance is restarting and joining your Wi-Fi. Keep your recovery key. If the appliance cannot join, reconnect to F&P Appliance Setup after one minute to correct the Wi-Fi details.')}return}}throw Error('Still waiting for confirmation. Keep your recovery key; reload after the device reconnects.')}catch(error){notice(error.message,true);actionRunning=false;$('connect').disabled=false;$('reset').disabled=false}}
 +$('setup').onsubmit=event=>{event.preventDefault();if(!config.paired&&!$('saved').checked){notice('Save your Home Assistant key and tick the confirmation first.',true);$('saved').focus();return}const fields={ssid:$('ssid').value,psk:$('psk').value};if(!config.paired){fields.key=keyHex();fields.saved_key='yes'}submitAction('/wifisave',fields)};
 +$('reset').onclick=()=>{if($('confirm').value!=='RESET'){notice('Type RESET to confirm erasing Wi-Fi and pairing.',true);$('confirm').focus();return}submitAction('/factory-reset',{confirm:'RESET'})};
 +$('reload').onclick=()=>location.reload();

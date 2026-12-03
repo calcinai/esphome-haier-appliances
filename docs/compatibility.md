@@ -4,8 +4,8 @@ Hardware compatibility, serial-protocol compatibility and a useful model profile
 
 | Target | Evidence | Supported scope |
 |---|---|---|
-| F&P DH8060C1 dryer, MK-QTWIFI-08(A) | Original backup, live TypeID/status, panel/history programme correlation, v3.9 boot/API/UART capture | Included dryer profile; physical write effects still need broader testing |
-| F&P WH1260F1 washing machine, MK-QTWIFI-08(A) | Separate original backup, live TypeID/status, panel/history programme correlation, v3.9 boot/API/UART capture | Included washing-machine profile; physical write effects still need broader testing |
+| F&P DH8060C1 dryer, MK-QTWIFI-08(A) | Original backup, live TypeID/status, panel/history programme correlation, v3.14 boot, native API and UART verification | Included dryer profile; physical write effects still need broader testing |
+| F&P WH1260F1 washing machine, MK-QTWIFI-08(A) | Separate original backup, live TypeID/status, panel/history programme correlation, v3.14 boot, native API and UART verification | Included washing-machine profile; physical write effects still need broader testing |
 | Same module in another appliance | Possible identical hardware; appliance schema unknown | Only if the hardware/layout audit passes; unknown TypeID exposes diagnostics, not guessed settings |
 | Other RTL8710BN/BX boards | LibreTiny platform support exists | Requires board/pins/flash/bootloader audit and a suitable build; do not reuse this UF2 blindly |
 | External ESP32 listener | Portable transport/component and passive dual-RX YAML provided | Research aid; not the replacement-module binary or phone-commissioning implementation |

@@ -89,10 +89,17 @@ class HaierAppliance : public Component, public uart::UARTDevice {
   void add_control(ControlValue *entity, const std::string &name, uint16_t profile, uint16_t command,
                    float minimum, float maximum, float step, float scale, float add,
                    std::vector<std::pair<uint32_t, float>> mapping, uint16_t offset, uint8_t bytes,
-                   uint8_t shift, uint8_t bits, std::vector<uint16_t> status_commands, bool internal = false);
+                   uint8_t shift, uint8_t bits, std::vector<uint16_t> status_commands, bool internal = false,
+                   binary_sensor::BinarySensor *remote_mode = nullptr, bool requires_remote_to_start = false,
+                   binary_sensor::BinarySensor *cycle_status = nullptr);
+  void press_start_pause();
+  bool has_visible_cycle_control() const;
   bool queue_control(uint16_t index, float value);
   bool has_selected_profile() const { return auto_detect_profile_ && selected_profile_ != 0xffff; }
-  void finalize_profile_visibility();
+  void finalize_profile_visibility(const std::vector<uint8_t> &discovery_hint = {});
+  void set_rediscovery_handler(std::function<void(const std::vector<uint8_t> &)> handler) {
+    rediscovery_handler_ = std::move(handler);
+  }
   void set_provisioning_handler(std::function<bool(bool)> handler) { provisioning_handler_ = std::move(handler); }
   void set_network_status_provider(std::function<std::pair<uint8_t, uint8_t>()> provider) {
     network_status_provider_ = std::move(provider);
@@ -133,6 +140,7 @@ class HaierAppliance : public Component, public uart::UARTDevice {
     bool inverted;
     uint16_t profile_index;
     bool internal;
+    uint32_t reported_at{0};
   };
   struct Profile {
     uint16_t index;
@@ -147,8 +155,14 @@ class HaierAppliance : public Component, public uart::UARTDevice {
     std::vector<std::pair<uint32_t, float>> mapping;
     FieldSpec feedback;
     bool internal;
+    binary_sensor::BinarySensor *remote_mode;
+    bool requires_remote_to_start;
+    binary_sensor::BinarySensor *cycle_status;
   };
-  struct ControlRequest { uint16_t index, raw; uint32_t queued_at; };
+  struct ControlRequest { uint16_t index, raw; uint32_t queued_at; bool polled{false}, from_button{false}; };
+  static const char *remote_mode_note_(const ControlSpec &c);
+  bool field_fresh_(const binary_sensor::BinarySensor *entity, uint16_t profile, uint32_t now) const;
+  bool remote_start_allowed_(const ControlSpec &c, uint16_t raw);
   void start_control_(uint32_t now);
   void finish_control_(const Frame &frame);
   void control_message_(const std::string &message);
@@ -169,7 +183,7 @@ class HaierAppliance : public Component, public uart::UARTDevice {
   void handle_management_(const Frame &frame, uint32_t now);
   void request_(Frame frame, uint8_t response, uint32_t now);
   bool transmit_(const Frame &frame);
-  void request_failed_(uint32_t now);
+  void request_failed_(uint32_t now, const Frame *rejection = nullptr);
   void restart_(uint32_t now, uint32_t delay);
   void clear_key_();
   uint8_t transport_flags_() const;
@@ -203,6 +217,8 @@ class HaierAppliance : public Component, public uart::UARTDevice {
   uint32_t last_invalid_log_{0};
   bool invalid_logged_{false};
   std::function<bool(bool)> provisioning_handler_;
+  uint16_t visible_profile_{0xffff};
+  std::function<void(const std::vector<uint8_t> &)> rediscovery_handler_;
   std::function<std::pair<uint8_t, uint8_t>()> network_status_provider_;
   uint32_t last_network_report_{0}, last_management_poll_{0};
   bool management_polling_{false}, appliance_provisioning_{false}, management_clear_{false};

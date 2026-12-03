@@ -120,6 +120,7 @@ def _control_limits(config):
     return config
 
 CONTROL_SCHEMA = cv.Schema({
+    cv.Optional("requires_remote_to_start", default=False): cv.boolean,
     cv.Required("command"): cv.hex_uint16_t,
     cv.Optional("scale", default=1): _finite_number,
     cv.Optional("add", default=0): _finite_number,
@@ -133,8 +134,6 @@ NUMBER_CONTROL_SCHEMA = cv.All(number.number_schema(HaierNumber).extend(CONTROL_
     cv.Required("max_value"): _finite_number,
     cv.Required("step"): _finite_number,
 }), _control_limits)
-SWITCH_CONTROL_SCHEMA = cv.All(switch.switch_schema(HaierSwitch, block_inverted=True,
-    default_restore_mode="DISABLED").extend(CONTROL_SCHEMA), _control_limits)
 
 def _select_limits(config):
     options = config["options"]
@@ -159,7 +158,25 @@ def _profile_entity(schema):
     return validate
 
 
+def _cycle_switch(config):
+    if "cycle_status" in config and config["cycle_status"].get("filters"):
+        raise cv.Invalid("cycle_status drives Start/Pause and must use unfiltered panel feedback")
+    if "cycle_status" in config and (
+        not config["requires_remote_to_start"] or config.get("feedback", {}).get("bit_count") != 1
+        or config["value_map"] != {0: 0, 1: 1}
+    ):
+        raise cv.Invalid("cycle_status requires a Remote-gated run switch with direct one-bit feedback")
+    return config
+
+
+SWITCH_CONTROL_SCHEMA = cv.All(switch.switch_schema(HaierSwitch, block_inverted=True,
+    default_restore_mode="DISABLED").extend(CONTROL_SCHEMA).extend({
+        cv.Optional("cycle_status"): _profile_entity(binary_sensor.binary_sensor_schema(device_class="running")),
+    }), _control_limits, _cycle_switch)
+
+
 PROFILE_SCHEMA = cv.Schema({
+    cv.Optional("remote_mode_id"): cv.use_id(binary_sensor.BinarySensor),
     cv.Required("type_id"): _type_id,
     cv.Required("model"): cv.All(cv.string_strict, cv.Length(min=1, max=64)),
     cv.Optional(CONF_NUMERIC_FIELDS, default=[]): cv.ensure_list(_profile_entity(NUMERIC_FIELD_SCHEMA)),
@@ -175,7 +192,9 @@ def _profile_names(profile):
     # Other components are already in the registry; profiles are mutually exclusive.
     groups = {
         'sensor': profile[CONF_NUMERIC_FIELDS],
-        'binary_sensor': profile[CONF_BINARY_FIELDS],
+        'binary_sensor': profile[CONF_BINARY_FIELDS] + [
+            c['cycle_status'] for c in profile['switch_controls'] if 'cycle_status' in c
+        ],
         'number': profile['number_controls'],
         'switch': profile['switch_controls'],
         'select': profile['select_controls'],
@@ -194,9 +213,13 @@ def _profile_names(profile):
 
 
 def _control_commands(profile):
+    if sum("cycle_status" in c for c in profile["switch_controls"]) > 1:
+        raise cv.Invalid("only one switch per profile may supply cycle_status")
     commands = {}
     for kind in ('number_controls', 'switch_controls', 'select_controls'):
         for control in profile[kind]:
+            if control.get('requires_remote_to_start') and 'remote_mode_id' not in profile:
+                raise cv.Invalid('requires_remote_to_start needs a remote_mode_id for this profile')
             commands.setdefault(control['command'], []).append((kind, control))
     for group in commands.values():
         if len(group) == 1:
@@ -207,6 +230,7 @@ def _control_commands(profile):
             raise cv.Invalid('duplicate commands require one matching switch/select pair')
         (_, toggle), (_, choice) = group
         if (not toggle.get('feedback') or toggle['feedback'] != choice.get('feedback')
+                or toggle.get('requires_remote_to_start', False) != choice.get('requires_remote_to_start', False)
                 or len(toggle['value_map']) != 2
                 or set(toggle['value_map'].values()) != {0, 1}
                 or set(toggle['value_map']) != set(choice['value_map'])
@@ -364,6 +388,7 @@ async def to_code(config):
 
 
 async def _add_controls(var, profile, index):
+    remote = await cg.get_variable(profile["remote_mode_id"]) if "remote_mode_id" in profile else cg.nullptr
     for kind in ("number_controls", "switch_controls", "select_controls"):
         for control in profile[kind]:
             if kind == "number_controls":
@@ -377,11 +402,19 @@ async def _add_controls(var, profile, index):
             feedback = control.get("feedback", {})
             mapping = cg.ArrayInitializer(*(cg.ArrayInitializer(raw, value)
                 for raw, value in control["value_map"].items()))
+            cycle_status = cg.nullptr
+            if "cycle_status" in control:
+                status_config = control["cycle_status"]
+                cycle_status = await binary_sensor.new_binary_sensor(status_config)
+                cg.add(var.add_binary_field(cycle_status, feedback["offset"], feedback["byte_count"],
+                    feedback["shift"], False, cg.ArrayInitializer(*feedback["status_commands"]),
+                    index, status_config["_profile_internal"]))
             cg.add(var.add_control(entity, control["name"], index, control["command"],
                 control.get("min_value", 0), control.get("max_value", 1), control.get("step", 1),
                 control["scale"], control["add"], mapping, feedback.get("offset", 0),
                 feedback.get("byte_count", 0), feedback.get("shift", 0), feedback.get("bit_count", 0),
-                cg.ArrayInitializer(*feedback.get("status_commands", [])), control['_profile_internal']))
+                cg.ArrayInitializer(*feedback.get("status_commands", [])), control['_profile_internal'],
+                remote, control['requires_remote_to_start'], cycle_status))
 
 
 async def _add_fields(var, config, profile_index=None):

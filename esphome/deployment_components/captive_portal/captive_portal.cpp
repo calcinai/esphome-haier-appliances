@@ -72,6 +72,13 @@ void CaptivePortal::handle_config(AsyncWebServerRequest *request) {
 // reads it; keeping one record avoids mismatched API/OTA identities after power loss.
 static constexpr uint32_t API_KEY_PREF = 88491486UL;
 static constexpr uint32_t WIFI_PREF = 88491487UL;
+static constexpr uint32_t WIFI_JOIN_PENDING_PREF = 0x4650574a;
+
+bool CaptivePortal::save_join_pending_(bool pending) {
+  auto pref = global_preferences->make_preference<bool>(WIFI_JOIN_PENDING_PREF, true);
+  bool verified;
+  return pref.save(&pending) && global_preferences->sync() && pref.load(&verified) && verified == pending;
+}
 
 std::string CaptivePortal::token_(uint32_t window) const {
   return this->boot_nonce_ + ":" + std::to_string(window);
@@ -95,6 +102,21 @@ void CaptivePortal::setup() {
   this->paired_.store(paired);
   if (paired) {
     this->key_ = saved.psk;
+    bool pending = false;
+    auto pref = global_preferences->make_preference<bool>(WIFI_JOIN_PENDING_PREF, true);
+    if (pref.load(&pending) && pending) {
+      this->set_interval("confirm_wifi_join", 2000, [this]() {
+        if (wifi::global_wifi_component->is_connected() && this->save_join_pending_(false)) {
+          this->cancel_interval("confirm_wifi_join");
+          this->cancel_timeout("retry_wifi_setup");
+        }
+      });
+      // Offer one bounded retry window on this boot while the submitted network is unconfirmed.
+      this->set_timeout("retry_wifi_setup", 60000, [this]() {
+        if (!wifi::global_wifi_component->is_connected() && !this->is_active())
+          wifi::global_wifi_component->request_ap_provisioning(true);
+      });
+    }
     // Safe mode constructs OTA and this portal, but no API server.
     if (api::global_api_server != nullptr)
       api::global_api_server->set_noise_psk(this->key_.data());
@@ -124,7 +146,7 @@ void CaptivePortal::apply_settings_(uint32_t window, std::string ssid, std::stri
     this->job_.store(Job::IDLE);
     return;
   }
-  if (new_pairing && (this->paired_.load() || !this->save_key_(key))) {
+  if (!this->save_join_pending_(true) || (new_pairing && (this->paired_.load() || !this->save_key_(key)))) {
     this->job_.store(Job::ERROR);
     return;
   }

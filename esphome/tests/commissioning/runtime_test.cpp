@@ -12,7 +12,47 @@ void seed(char c='1'){api::SavedNoisePsk key{};assert(decode_phone_key(hexkey(c)
 std::vector<uint8_t> stored(uint32_t id){return preferences.data.at(id);}
 AsyncWebServerRequest request(Portal&p,bool reset=false){AsyncWebServerRequest r;r.verb=HTTP_POST;r.path=reset?"/factory-reset":"/wifisave";r.args={{"token",token(p)},{"ssid","Home"},{"psk","test-password"},{"key",hexkey('2')},{"saved_key","yes"},{"confirm","RESET"}};return r;}
 struct Fixture{web_server_base::WebServerBase base;Component ota;Portal portal{&base};Fixture(){portal.set_ota(&ota);portal.setup();portal.start();}};
+void wifi_retry_test() {
+  clear();
+  seed();
+  const auto original_key = stored(KEY);
+  {
+    Fixture f;
+    assert(!f.portal.timers.count("retry_wifi_setup"));
+    auto save = request(f.portal);
+    save.args.erase("key");
+    f.portal.handleRequest(&save);
+    f.portal.drain();
+    assert(save.response->status == 202);
+  }
+  {
+    Fixture f;
+    f.portal.end();
+    assert(!wifi::wifi.connected);
+    f.portal.fire("retry_wifi_setup");
+    assert(wifi::wifi.setup_requests == 1 && !f.portal.timers.count("retry_wifi_setup"));
+    assert(stored(KEY) == original_key);
+    f.portal.start();
+    auto retry = request(f.portal);
+    retry.args.erase("key");
+    retry.args["psk"] = "corrected-password";
+    f.portal.handleRequest(&retry);
+    f.portal.drain();
+    assert(retry.response->status == 202);
+  }
+  {
+    Fixture f;
+    wifi::wifi.connected = true;
+    f.portal.fire("confirm_wifi_join");
+    assert(!f.portal.timers.count("retry_wifi_setup") && stored(KEY) == original_key);
+  }
+  wifi::wifi.connected = false;
+  Fixture later;
+  assert(!later.portal.timers.count("retry_wifi_setup"));
+}
+
 int main(){
+ wifi_retry_test();
  std::array<uint8_t,32> key{};assert(decode_phone_key(hexkey('a'),key)&&key[0]==0xaa);assert(!decode_phone_key(hexkey('0'),key));assert(!decode_phone_key(hexkey('g'),key));assert(!decode_phone_key("1234",key));
  assert(valid_phone_wifi("Open",""));assert(valid_phone_wifi("Home","12345678"));assert(valid_phone_wifi("Home",hexkey('a')));assert(!valid_phone_wifi("Home",hexkey('z')));assert(!valid_phone_wifi("","12345678"));assert(!valid_phone_wifi(std::string(33,'a'),""));assert(!valid_phone_wifi(std::string("bad\0ssid",8),""));assert(!valid_phone_wifi("Home","short"));
  clear();{Fixture f;assert(f.portal.get_setup_priority()>setup_priority::WIFI);assert(!f.portal.isRequestHandlerTrivial());assert(api::server.failed&&f.ota.failed);assert(wifi::wifi.setup_requests==1);assert(preferences.data.empty());}

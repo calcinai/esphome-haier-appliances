@@ -1,4 +1,4 @@
-"""Verify an idle appliance and upload over encrypted native OTA; never save its key."""
+"""Check reported run state and upload over encrypted native OTA; never save its key."""
 import argparse
 import asyncio
 import base64
@@ -34,8 +34,8 @@ async def preflight(host, key, mac):
         client.subscribe_states(receive)
         await asyncio.sleep(5)
         require(states.get('UART Connected') is True and states.get('Run State') == 'Paused / idle',
-                'Appliance is not confirmed connected and idle; stop its cycle and retry')
-        print(f'Verified {info.name}, version {info.project_version}, idle')
+                'A live connected appliance reporting Paused / idle is required')
+        print(f'Verified {info.name}, version {info.project_version}, panel reports Paused / idle')
     finally:
         await client.disconnect()
 
@@ -47,16 +47,20 @@ def main():
     p.add_argument('--host', required=True)
     p.add_argument('--mac', required=True)
     p.add_argument('--upload', action='store_true', help='Without this, only perform preflight')
+    p.add_argument('--cycle-finished', action='store_true',
+                   help='Confirm independently that the cycle ended or the appliance has no active load')
     a = p.parse_args()
+    if a.upload and not a.cycle_finished:
+        p.error('Uploads require --cycle-finished. A paused cycle reports the same run state as idle.')
     require(hashlib.sha256(a.uf2.read_bytes()).hexdigest() == a.sha256.lower(), 'Image SHA256 mismatch')
     check_package(a.uf2)  # Requires the four matching linked-image/RAM artifacts beside the UF2.
     require(sys.stdin.isatty(), 'Run in a terminal for hidden key entry')
     key = getpass.getpass('Home Assistant/API key (hidden, not saved): ').strip()
     require(len(base64.b64decode(key, validate=True)) == 32, 'Expected a base64 32-byte key')
-    asyncio.run(preflight(a.host, key, a.mac))
     require(probe_ota_key(a.host, 8892, key, timeout=15) == ProbeResult.ACCEPTED, 'Encrypted OTA authentication failed')
+    asyncio.run(preflight(a.host, key, a.mac))
     if not a.upload:
-        print('Preflight passed; add --upload to install'); return
+        print('Preflight passed; verify the cycle has ended before using --cycle-finished --upload'); return
     code, _ = run_ota(a.host, 8892, None, a.uf2, noise_psk=key,
                       plaintext_fallback=False, allow_plaintext_upload=False)
     if not code: print('Upload accepted. Wait for reboot, then verify the new version in Home Assistant.')

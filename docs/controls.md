@@ -1,6 +1,6 @@
 # Controls and programme names
 
-There are 43 control representations for 41 distinct commands: `Running` and `Run State` share one command per model. The vendor command maps and inverse value maps are tested; this is not a claim that all physical write effects have been exercised. Status values require compatible feedback, and unsupported values remain unknown.
+There are 43 control representations for 41 distinct commands: `Running` and `Run State` share one command per model. The Start/Pause button uses that same command in the direction selected by current panel feedback. The vendor command maps and inverse value maps are tested; this is not a claim that all physical write effects have been exercised. Status values require compatible feedback, and unsupported values remain unknown.
 
 `Running` on means start/resume; off means pause. Raw 1 maps to on and raw 0 to off. The corresponding standard run enum is 1 = Running, 2 = Paused / idle. `Power` is diagnostic/disabled by default: reliable wake/deep-off behaviour is unverified.
 
@@ -22,9 +22,9 @@ A supported command is queued only for a matching live model and working UART. C
 | Dry Reminder | `5D08` | No | `6D01`, `7D01` |
 | Buzzer Disabled | `5D0B` | Yes | `6D01`, `7D01` |
 | Display Brightness Level | `5D0C` | Yes | `6D01`, `7D01` |
-| Delay Start | `5D04` | Yes | No mapped readback |
-| Drying Time | `5D05` | Yes | No mapped readback |
-| Wrinkle Free Time | `5D09` | Yes | No mapped readback |
+| Delay Start | `5D04` | No | No mapped readback |
+| Drying Time | `5D05` | No | No mapped readback |
+| Wrinkle Free Time | `5D09` | No | No mapped readback |
 | Standby Time | `5D10` | No | No mapped readback |
 
 ### Programme mapping
@@ -54,6 +54,10 @@ These labels were correlated with the physical panel and HA history. Standard co
 
 ## WH1260F1 washing machine
 
+**Wash Temperature** offers Cold, 30 °C, 40 °C, 60 °C and 90 °C. The washer reports zero for Cold and whole degrees for the other settings. **Spin Speed** offers No Spin, 500, 800, 1100 and 1400 rpm. No Spin skips the final spin. The selected programme can restrict the available speeds. The `5D19` payload encodes rpm divided by ten. [WH1260F1 user guide, p. 25](https://media.flixcar.com/f360cdn/Fisherpaykel-3792441027-429988a-nz-au-front-loading-clothes-washer-wh1260f1-user-guide.pdf#page=27)
+
+**Detergent Quantity Level** and **Softener Quantity Level** use sliders from 1 to 5 in whole steps. Both show the level reported by the appliance. Soil Level uses a slider from 0 to 3. Both models display brightness levels 1 to 3 and encode them as 0 to 2 on the wire.
+
 | Setting | Command | Initially enabled | Status feedback |
 |---|---|---|---|
 | Programme | `5D03` | Yes | `6D01`, `7D01` |
@@ -80,8 +84,8 @@ These labels were correlated with the physical panel and HA history. Standard co
 | Eco | `5D34` | Yes | `6D01`, `7D01` |
 | Prewash | `5D36` | Yes | `6D01`, `7D01` |
 | Intelligent Wash | `5D31` | Yes | `6D01`, `7D01` |
-| Main Wash Time | `5D08` | Yes | No mapped readback |
-| Rinse Count | `5D10` | Yes | No mapped readback |
+| Main Wash Time | `5D08` | No | No mapped readback |
+| Rinse Count | `5D10` | No | No mapped readback |
 | Standby Time | `5D1F` | No | No mapped readback |
 
 ### Programme mapping

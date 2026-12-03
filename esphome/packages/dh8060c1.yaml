@@ -332,12 +332,10 @@ haier_appliance:
       disabled_by_default: true
 
     # Vendor property: remoteCtrValid
-    - name: "Remote Control Valid"
+    - name: "Remote Mode"
       offset: 1
       shift: 3
       status_commands: [0x6D01, 0x7D01]
-      entity_category: diagnostic
-      disabled_by_default: true
 
     # Vendor property: childLockStatus
     - name: "Child Lock"

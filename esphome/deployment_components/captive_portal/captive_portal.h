@@ -49,6 +49,7 @@ class CaptivePortal final : public AsyncWebHandler, public Component {
   ESPPreferenceObject key_pref_;
   std::string boot_nonce_;
   std::string token_(uint32_t window) const;
+  bool save_join_pending_(bool pending);
   bool save_key_(const std::array<uint8_t, 32> &key);
   void apply_settings_(uint32_t window, std::string ssid, std::string password,
                        std::array<uint8_t, 32> key, bool new_pairing);
