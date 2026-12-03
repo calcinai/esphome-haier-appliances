@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class InstallTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.uf2 = (ROOT / 'firmware/v3.9/fpa-appliance-v3.9.uf2').read_bytes()
+        cls.uf2 = (ROOT / 'firmware/v3.14/fpa-appliance-v3.14.uf2').read_bytes()
         data = bytearray(b'\xff' * install.FLASH_SIZE)
         data[:0x9000] = b'T' * 0x9000
         data[0x9000:0x9008] = struct.pack('<II', 0x08105000, 0xFFFFFFFE)

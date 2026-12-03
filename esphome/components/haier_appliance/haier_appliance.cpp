@@ -210,7 +210,7 @@ void HaierAppliance::handle_appliance_(const Frame &frame, uint32_t now) {
     return;
   if (frame.command == 0x03) {
     ESP_LOGW(TAG, "Appliance rejected pending command %02X", pending_frame_.command);
-    request_failed_(now);
+    request_failed_(now, &frame);
     return;
   }
   if (frame.command != expected_response_)
@@ -370,13 +370,27 @@ bool HaierAppliance::transmit_(const Frame &frame) {
   return true;
 }
 
-void HaierAppliance::request_failed_(uint32_t now) {
+void HaierAppliance::request_failed_(uint32_t now, const Frame *rejection) {
   pending_ = false;
   if (control_pending_) {
-    control_message_(controls_[active_control_.index].name + ": rejected or no reply; not retried");
+    const auto &c = controls_[active_control_.index];
+    std::string reason;
+    if (rejection == nullptr) {
+      reason = std::string("no reply, not retried") + remote_mode_note_(c);
+    } else if (rejection->payload.size() == 2 && rejection->payload[0] == 0 && rejection->payload[1] == 0x0f) {
+      reason = "enable Remote mode on the appliance";
+    } else if (rejection->payload.size() == 2 && rejection->payload[0] == 0 && rejection->payload[1] == 0x10) {
+      reason = "door opened, re-enable Remote mode on the appliance";
+    } else {
+      reason = "rejected by appliance";
+      if (rejection->payload.size() == 2) reason += " (" + hex_(rejection->payload) + ")";
+      reason += remote_mode_note_(c);
+    }
+    control_message_(c.name + ": " + reason);
     control_pending_ = false;
-    control_queue_.clear();
     last_poll_ = now - poll_interval_;
+    // Refresh the panel state before dispatching the next queued write.
+    if (!control_queue_.empty()) start_poll_(now);
   } else if (phase_ == Phase::KEY) {
     ESP_LOGW(TAG, "Key negotiation failed; continuing without XOR");
     clear_key_();
@@ -505,6 +519,8 @@ void HaierAppliance::check_identity_(const std::vector<uint8_t> &payload) {
       invalidate_fields_();
       clear_controls_();
     }
+    if (visibility_finalized_ && selected != 0xffff && selected != visible_profile_ && rediscovery_handler_)
+      rediscovery_handler_(payload);
     selected_profile_ = selected;
     profile_blocked_ = selected == 0xffff;
     if (detected_model_ != nullptr)
@@ -570,16 +586,18 @@ void HaierAppliance::decode_fields_(const Frame &frame) {
     const float scaled = static_cast<float>(value * field.scale + field.add);
     field.entity->publish_state(std::isfinite(scaled) ? scaled : NAN);
   }
-  for (const auto &field : binary_fields_) {
+  for (auto &field : binary_fields_) {
     if (field.entity == nullptr || !field_selected_(field.profile_index) ||
         std::find(field.spec.status_commands.begin(), field.spec.status_commands.end(), subcommand) ==
             field.spec.status_commands.end())
       continue;
     uint32_t raw;
-    if (extract_(field.spec, frame.payload, raw))
+    if (extract_(field.spec, frame.payload, raw)) {
+      field.reported_at = millis();
       field.entity->publish_state((raw != 0) != field.inverted);
-    else
+    } else {
       field.entity->invalidate_state();
+    }
   }
 }
 
@@ -614,26 +632,61 @@ void HaierSelect::clear() {
 #endif
 }
 
-void HaierAppliance::finalize_profile_visibility() {
+void HaierAppliance::finalize_profile_visibility(const std::vector<uint8_t> &discovery_hint) {
   if (!auto_detect_profile_ || visibility_finalized_) return;
   // Called before API setup. Changing EntityBase::internal after setup is unsupported.
   visibility_finalized_ = true;
+  visible_profile_ = selected_profile_;
+  if (visible_profile_ == 0xffff && discovery_hint.size() == 32) {
+    for (const auto &profile : profiles_)
+      if (profile.type_id == discovery_hint) visible_profile_ = profile.index;
+  }
   for (const auto &f : numeric_fields_)
-    if (f.entity != nullptr) f.entity->set_internal(f.internal || !field_selected_(f.profile_index));
+    if (f.entity != nullptr) f.entity->set_internal(f.internal || f.profile_index != visible_profile_);
   for (const auto &f : binary_fields_)
-    if (f.entity != nullptr) f.entity->set_internal(f.internal || !field_selected_(f.profile_index));
-  for (const auto &c : controls_) c.entity->hide(c.internal || !field_selected_(c.profile));
-  ESP_LOGI(TAG, "Model entity visibility fixed for this boot: profile %u", selected_profile_);
+    if (f.entity != nullptr) f.entity->set_internal(f.internal || f.profile_index != visible_profile_);
+  for (const auto &c : controls_) c.entity->hide(c.internal || c.profile != visible_profile_);
+  ESP_LOGI(TAG, "Model entity visibility fixed for this boot: profile %u", visible_profile_);
 }
 
 void HaierAppliance::add_control(ControlValue *entity, const std::string &name, uint16_t profile,
                                 uint16_t command, float minimum, float maximum, float step,
                                 float scale, float add, std::vector<std::pair<uint32_t, float>> mapping,
                                 uint16_t offset, uint8_t bytes, uint8_t shift, uint8_t bits,
-                                std::vector<uint16_t> status_commands, bool internal) {
+                                std::vector<uint16_t> status_commands, bool internal,
+                                binary_sensor::BinarySensor *remote_mode, bool requires_remote_to_start,
+                                binary_sensor::BinarySensor *cycle_status) {
   entity->bind(this, controls_.size());
   controls_.push_back({entity, name, profile, command, minimum, maximum, step, scale, add,
-                       std::move(mapping), {offset, bytes, shift, bits, std::move(status_commands)}, internal});
+                       std::move(mapping), {offset, bytes, shift, bits, std::move(status_commands)}, internal,
+                       remote_mode, requires_remote_to_start, cycle_status});
+}
+
+bool HaierAppliance::has_visible_cycle_control() const {
+  for (const auto &c : controls_)
+    if (c.profile == visible_profile_ && c.cycle_status != nullptr) return true;
+  return false;
+}
+
+void HaierAppliance::press_start_pause() {
+  for (size_t index = 0; index < controls_.size(); ++index) {
+    const auto &c = controls_[index];
+    if (c.profile != selected_profile_ || c.cycle_status == nullptr) continue;
+    if (control_pending_ || !control_queue_.empty()) {
+      control_message_("Start/Pause: another command is pending");
+      return;
+    }
+    if (!field_fresh_(c.cycle_status, c.profile, millis())) {
+      last_poll_ = millis() - poll_interval_;
+      control_message_("Start/Pause: waiting for current cycle status, press again");
+      return;
+    }
+    // Fix the intended direction at press time. A later state change cancels it.
+    if (queue_control(index, c.cycle_status->state ? 0 : 1))
+      control_queue_.back().from_button = true;
+    return;
+  }
+  control_message_("Start/Pause: waiting for appliance identification");
 }
 
 void HaierAppliance::control_message_(const std::string &message) {
@@ -672,20 +725,70 @@ bool HaierAppliance::queue_control(uint16_t index, float value) {
     control_message_(c.name + ": invalid encoding or queue full");
     return false;
   }
-  control_queue_.push_back({index, static_cast<uint16_t>(std::lround(raw)), now});
+  const auto wire_value = static_cast<uint16_t>(std::lround(raw));
+  // A stale on/off report will be refreshed at dispatch. An unknown permission
+  // cannot authorise a start; poll now so the caller can try again.
+  if (wire_value == 1 && c.requires_remote_to_start &&
+      (c.remote_mode == nullptr || !c.remote_mode->has_state() || field_fresh_(c.remote_mode, c.profile, now)) &&
+      !remote_start_allowed_(c, wire_value)) {
+    last_poll_ = now - poll_interval_;
+    return false;
+  }
+  control_queue_.push_back({index, wire_value, now});
   control_message_(c.name + ": queued");
   return true;
 }
 
+const char *HaierAppliance::remote_mode_note_(const ControlSpec &c) {
+  return c.remote_mode != nullptr && c.remote_mode->has_state() && !c.remote_mode->state
+             ? " (Remote mode is off)" : "";
+}
+
+bool HaierAppliance::field_fresh_(const binary_sensor::BinarySensor *entity, uint16_t profile, uint32_t now) const {
+  for (const auto &field : binary_fields_)
+    if (entity != nullptr && field.entity == entity && field.profile_index == profile)
+      return field.entity->has_state() && now - field.reported_at < 15000;
+  return false;
+}
+
+bool HaierAppliance::remote_start_allowed_(const ControlSpec &c, uint16_t raw) {
+  // Both run-control representations use wire value 1 for start/resume and 0 for pause.
+  if (raw != 1 || !c.requires_remote_to_start) return true;
+  const auto *permission = c.remote_mode;
+  const bool known = permission != nullptr && permission->has_state();
+  if (known && permission->state) return true;
+  control_message_(c.name + (known ? ": enable Remote mode on the appliance"
+                                   : ": waiting for Remote mode status"));
+  return false;
+}
+
 void HaierAppliance::start_control_(uint32_t now) {
   const auto request = control_queue_.front();
-  control_queue_.erase(control_queue_.begin());
   const auto &c = controls_[request.index];
   if (profile_blocked_ || selected_profile_ != c.profile || now - request.queued_at >= 5000 ||
       !seen_appliance_ || now - last_appliance_ >= 15000) {
+    control_queue_.erase(control_queue_.begin());
     control_message_(c.name + ": cancelled; stale request or identity");
     return;
   }
+  if (request.from_button && (!field_fresh_(c.cycle_status, c.profile, now) ||
+                              c.cycle_status->state == (request.raw != 0))) {
+    control_queue_.erase(control_queue_.begin());
+    control_message_("Start/Pause: cycle status changed or expired, press again");
+    return;
+  }
+  if (request.raw == 1 && c.requires_remote_to_start && c.remote_mode != nullptr && !field_fresh_(c.remote_mode, c.profile, now)) {
+    if (!request.polled) {
+      control_queue_.front().polled = true;
+      start_poll_(now);
+      return;
+    }
+    control_queue_.erase(control_queue_.begin());
+    control_message_(c.name + ": cancelled, no fresh Remote mode report");
+    return;
+  }
+  control_queue_.erase(control_queue_.begin());
+  if (!remote_start_allowed_(c, request.raw)) return;
   active_control_ = request;
   control_pending_ = true;
   control_message_(c.name + ": sent; awaiting appliance status");
@@ -704,7 +807,7 @@ void HaierAppliance::finish_control_(const Frame &frame) {
   } else if (extract_(c.feedback, frame.payload, raw) && raw == active_control_.raw) {
     control_message_(c.name + ": confirmed by reported value");
   } else {
-    control_message_(c.name + ": not confirmed by reported value");
+    control_message_(c.name + ": not confirmed by reported value" + remote_mode_note_(c));
   }
 }
 

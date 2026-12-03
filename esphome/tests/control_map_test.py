@@ -33,6 +33,16 @@ for profile in profiles:
                     expected_map = {k: int(v == 1) for k,v in expected_map.items()}
                     assert control['restore_mode'] == 'DISABLED'
                 assert control['value_map'] == expected_map, control['name']
+            elif f['name'] in ('washTemp', 'spinSpeed') and kind == 'select_controls':
+                # The WH1260F1 user guide lists a subset of the generic numeric ranges.
+                if f['name'] == 'spinSpeed':
+                    labels = {0:'No Spin', 500:'500 rpm', 800:'800 rpm', 1100:'1100 rpm', 1400:'1400 rpm'}
+                else:
+                    labels = {0:'Cold', 30:'30 °C', 40:'40 °C', 60:'60 °C', 90:'90 °C'}
+                assert control['options'] == labels
+                assert set(control['value_map'].values()) == set(labels)
+                for raw, rpm in control['value_map'].items():
+                    assert rpm == raw * variants['k'] + variants['c']
             else:
                 assert (control.get('scale', 1), control.get('add', 0)) == (variants.get('k', 1), variants.get('c', 0))
                 assert (control['min_value'], control['max_value'], control['step']) == (
@@ -55,5 +65,17 @@ for profile in profiles:
                 periodic += 0x7D01 in expected
             entry = next(c for c in index if c['type_id'] == profile['type_id'] and c['name'] == control['name'])
             assert entry['feedback'] == fb, control['name']
+            if f['name'] in ('detergentQuantity', 'softenerQuantity', 'soilLevel',
+                             'screenBrightness', 'screenBrightnessLevel'):
+                assert kind == 'number_controls' and control['mode'] == 'SLIDER'
+                levels = sorted(expected_map.values())
+                assert levels == list(range(control['min_value'], control['max_value'] + 1))
+                assert control['step'] == 1 and entry['options'] is None
+                assert entry['value_map'] == {str(k): v for k, v in expected_map.items()}
+            if f['name'] in ('washTemp', 'spinSpeed'):
+                assert kind == 'select_controls'
+                assert entry['options'] == {str(k): v for k, v in control['options'].items()}
+            if not fb:
+                assert control.get('disabled_by_default') and entry.get('disabled_by_default'), control['name']
             checked += 1
 print(f'Vendor control maps passed: {checked} controls; {periodic} readbacks include exact 7D01 feedback')

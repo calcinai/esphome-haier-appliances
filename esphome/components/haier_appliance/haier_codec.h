@@ -1,12 +1,22 @@
 #pragma once
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
 namespace esphome {
 namespace haier_appliance {
+
+// WH1260F1 reports a separate hour and minute byte in the same status frame.
+inline float washer_remaining_minutes(float packed) {
+  if (!std::isfinite(packed) || packed < 0 || packed > 0xffff) return NAN;
+  const auto raw = static_cast<uint16_t>(packed);
+  const unsigned hours = raw >> 8;
+  const unsigned minutes = raw & 0xff;
+  return hours <= 24 && minutes < 60 ? static_cast<float>(hours * 60 + minutes) : NAN;
+}
 
 struct Frame {
   uint8_t flags{0};

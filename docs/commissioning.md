@@ -26,6 +26,8 @@ A full reset is available in the setup page under **Full factory reset**; type `
 
 The hotspot is intentionally **open**, with no label password or computer needed. Anyone nearby who joins it during setup can attempt pairing or a factory reset. The portal uses HTTP; setup-session tokens, origin checks and POST-only actions help prevent stale/cross-site actions but do not authenticate physical ownership or encrypt radio traffic.
 
+After saving Wi-Fi details, the module tries to join that network. If it cannot connect within one minute, it opens a ten-minute retry window. Rejoin the hotspot and correct the details using the same pairing key. A successful connection clears this pending state, including for modules changing networks. Existing paired modules keep their normal outage behaviour.
+
 The setup window lasts 10 minutes. An expired session needs a fresh setup window and page reload. Successful setup closes the hotspot. Unpaired native API/OTA access is disabled; paired API and native OTA require the saved encryption key. There is no HTTP firmware upload handler or plaintext OTA fallback in this project.
 
 ## Troubleshooting

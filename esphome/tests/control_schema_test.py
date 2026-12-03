@@ -49,3 +49,17 @@ for mutation in ('feedback', 'raw_values', 'third_control', 'same_kind', 'scale'
     except cv.Invalid: pass
     else: raise AssertionError(f'Unsafe command alias accepted: {mutation}')
 print('Switch/select alias schema: one valid pair and five conflicting cases passed')
+
+# A press must follow exactly the unfiltered binary feedback used by its run switch.
+run = dict(name='Running', internal=True, command=0x5d02, value_map={0:0, 1:1}, feedback=feedback,
+           requires_remote_to_start=True, cycle_status={'name': 'Cycle Status'})
+module.SWITCH_CONTROL_SCHEMA(run)
+for invalid in ({'requires_remote_to_start': False}, {'value_map': {1:0, 0:1}},
+                {'feedback': {**feedback, 'bit_count': 2}},
+                {'cycle_status': {'name': 'Cycle Status', 'filters': [{'invert': None}]}}):
+    try:
+        module.SWITCH_CONTROL_SCHEMA({**run, **invalid})
+    except cv.Invalid:
+        pass
+    else:
+        raise AssertionError(f'Invalid cycle button feedback accepted: {invalid}')

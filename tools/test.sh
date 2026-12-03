@@ -16,5 +16,7 @@ node esphome/tests/commissioning/page_test.cjs
 "$py" -m unittest discover -s protocol -p 'test_*.py' -v
 "$py" -m unittest discover -s tests -p 'test_*.py' -v
 "$py" tests/check_serial_timeout.py
-"$py" tools/check_ota_package.py firmware/v3.9/fpa-appliance-v3.9.uf2
+for package in firmware/v*/*.uf2; do
+  "$py" tools/check_ota_package.py "$package"
+done
 "$py" -m esphome config esphome/appliance-deployment.yaml >/dev/null

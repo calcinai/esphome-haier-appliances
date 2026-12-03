@@ -1,4 +1,4 @@
-# Tested v3.9 application; see docs/flashing.md before the first serial install.
+# Application build; see docs/flashing.md before the first serial install.
 # Flash only after the module-specific layout/recovery checks are complete.
 # PA18 RX and PA23 TX are recovered from stock firmware, not guessed pad labels.
 esphome:
@@ -8,7 +8,7 @@ esphome:
   friendly_name: Fisher and Paykel Appliance
   project:
     name: local.fisher_paykel_appliance
-    version: "3.9"
+    version: "3.14"
   min_version: 2026.11.1
   platformio_options:
     # LibreTiny ignores UART rx_buffer_size; its actual ring is compile-time sized.
@@ -30,7 +30,22 @@ esphome:
             id(appliance).loop();
             delay(1);
           }
-          id(appliance).finalize_profile_visibility();
+          // Carry a late TypeID through one reboot for API discovery only.
+          using TypeID = std::array<uint8_t, 32>;
+          auto pref = global_preferences->make_preference<TypeID>(0x46505449, true);
+          TypeID hint{};
+          if (pref.load(&hint) && hint != TypeID{}) {
+            const TypeID empty{};
+            pref.save(&empty);
+            global_preferences->sync();
+          }
+          id(appliance).finalize_profile_visibility({hint.begin(), hint.end()});
+          id(start_pause).set_internal(!id(appliance).has_visible_cycle_control());
+          id(appliance).set_rediscovery_handler([pref](const std::vector<uint8_t> &live) mutable {
+            TypeID next{};
+            std::copy(live.begin(), live.end(), next.begin());
+            if (pref.save(&next) && global_preferences->sync()) App.safe_reboot();
+          });
   - priority: -100
     then:
       - lambda: |-
@@ -93,6 +108,12 @@ logger:
     wifi: WARN
 
 button:
+  - platform: template
+    name: Start⁄Pause
+    id: start_pause
+    icon: mdi:play-pause
+    on_press:
+      - lambda: 'id(appliance).press_start_pause();'
   - platform: template
     name: Wi-Fi Setup
     entity_category: config

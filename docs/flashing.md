@@ -42,12 +42,12 @@ Keep a second private copy of the entire folder on another disk. Flash contains 
 
 ## 3. Inspect the first-install plan
 
-Use the packaged release, or a source build that passed the four-scheme package audit. For the committed v3.9 release:
+Use the packaged release, or a source build that passed the four-scheme package audit. For the committed v3.14 release:
 
 ```sh
-.venv-flash/bin/python tools/check_ota_package.py firmware/v3.9/fpa-appliance-v3.9.uf2
-.venv-flash/bin/python tools/install.py firmware/v3.9/fpa-appliance-v3.9.uf2 \
-  --sha256 e168cf435179dcc6334f2b6fa1bb2e7de4dba644e4dd59cb05036ed2fced637c \
+.venv-flash/bin/python tools/check_ota_package.py firmware/v3.14/fpa-appliance-v3.14.uf2
+.venv-flash/bin/python tools/install.py firmware/v3.14/fpa-appliance-v3.14.uf2 \
+  --sha256 61ad7775c1d19bbcc2bc93c722a582721f3a77d9b2f1bff1e7f8152e7fe79a8e \
   --backup private/my-module-factory
 ```
 
@@ -58,8 +58,8 @@ This is an offline dry run: no serial port opens. It checks the exact image hash
 With the module still in ROM mode and stable bench power:
 
 ```sh
-.venv-flash/bin/python tools/install.py firmware/v3.9/fpa-appliance-v3.9.uf2 \
-  --sha256 e168cf435179dcc6334f2b6fa1bb2e7de4dba644e4dd59cb05036ed2fced637c \
+.venv-flash/bin/python tools/install.py firmware/v3.14/fpa-appliance-v3.14.uf2 \
+  --sha256 61ad7775c1d19bbcc2bc93c722a582721f3a77d9b2f1bff1e7f8152e7fe79a8e \
   --backup private/my-module-factory \
   --port /dev/cu.YOUR_ADAPTER --log private/install-01.jsonl --execute
 ```

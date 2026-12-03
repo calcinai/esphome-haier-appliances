@@ -15,7 +15,7 @@ Most of the replacement firmware here was done with Codex. It did most of the pr
 ## What is included
 
 - ESPHome external component: E++ framing, CRC/XOR negotiation, live TypeID detection, model-specific sensors and controls.
-- The tested **v3.9** UF2, both linked OTA images, source, pinned build dependencies and packaging checks.
+- The tested **v3.14** UF2, both linked OTA images, source, pinned build dependencies and packaging checks.
 - Open-hotspot phone commissioning, per-device API/OTA encryption keys, Wi-Fi setup that preserves pairing, and full factory reset that creates a new pairing on the next setup.
 - Module photographs, labelled wiring diagram, double-read factory backups, a guarded first-install tool and factory restoration.
 - Vendor dictionaries, programme/command maps, protocol notes and offline regression tests.
@@ -24,7 +24,7 @@ Most of the replacement firmware here was done with Codex. It did most of the pr
 
 1. Check [compatibility](docs/compatibility.md). The supplied UF2 is for **MK-QTWIFI-08(A), RTL8710BN, 2 MiB**, with the audited stock bootloader/layout.
 2. Read [hardware and wiring](docs/hardware.md), then [backup, flash and recovery](docs/flashing.md). Disconnect the module from the appliance before attaching bench power or USB serial.
-3. Install the [v3.9 package](firmware/v3.9/) using the guarded installer. A UF2 is a container; do not write it as raw flash bytes or replace the bootloader.
+3. Install the [v3.14 package](firmware/v3.14/) using the guarded installer. A UF2 is a container; do not write it as raw flash bytes or replace the bootloader.
 4. Refit the module, then use the [phone commissioning guide](docs/commissioning.md).
 5. Add ESPHome to Home Assistant and optionally curate [Apple Home exposure](docs/home-assistant.md).
 
@@ -32,9 +32,9 @@ For source builds or YAML profile changes, see [building and testing](docs/devel
 
 ## What works, and what still needs testing
 
-Both appliances booted v3.9, connected through encrypted ESPHome API and exchanged valid E++ frames on their original appliance connectors. The final 75-second captures had no invalid frames or API disconnects. The dryer exposed 18 programme choices; the washing machine exposed 15. [Validation record](docs/validation.md).
+Both appliances booted the same v3.14 image and reconnected to Home Assistant. The firmware supplies the Start⁄Pause button, cycle status, diagnostic Run State dropdown and model-specific controls. The washing machine offers panel-matched temperature and spin speed choices. [Validation record](docs/validation.md).
 
-`Running` provides **on = start/resume, off = pause**. Its command encoding is documented and tested offline; physical effects of remote controls have not all been exercised. Controls use appliance feedback rather than optimistic state. `Power` is diagnostic and disabled by default because wake/power semantics remain unverified. “Paused / idle” is deliberately not presented as a proven finished-cycle state.
+The current source adds a **Start/Pause** button and read-only **Cycle Status**. The **Running** switch still provides explicit on and off actions for HomeKit and automations. Its command encoding is documented and tested offline; physical effects of remote controls have not all been exercised. Controls use appliance feedback rather than optimistic state. `Power` is diagnostic and disabled by default because wake/power semantics remain unverified. “Paused / idle” is deliberately not presented as a proven finished-cycle state.
 
 The open setup hotspot accepts the risk of a nearby person pairing or resetting the module during its setup window. Normal API and OTA connections require the saved encryption key. This is a community reverse-engineering project, not an official Fisher & Paykel or Haier product.
 

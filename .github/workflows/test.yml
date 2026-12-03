@@ -18,3 +18,5 @@ jobs:
           python -m venv .venv-build
           .venv-build/bin/python -m pip install -r requirements-build.txt -r requirements-flash.txt
           tools/test.sh
+      - name: Build the Realtek target and verify both UF2 slots
+        run: tools/build.sh

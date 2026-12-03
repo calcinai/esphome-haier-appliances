@@ -33,6 +33,9 @@ for profile in profiles:
     assert run_switch['value_map'] == {1: 1, 0: 0}
     assert run_switch['restore_mode'] == 'DISABLED'
     assert not run_switch.get('disabled_by_default', False)
+    assert run_switch['cycle_status']['name'] == 'Cycle Status'
+    assert run_switch['entity_category'] == run_select['entity_category'] == 'diagnostic'
+    assert not run_select.get('disabled_by_default', False)
     power = next(c for c in profile['switch_controls'] if c['name'] == 'Power')
     assert power['disabled_by_default'] and power['entity_category'] == 'diagnostic'
     record = next(c for c in index if c['type_id'] == profile['type_id'] and c['name'] == control['name'])
@@ -60,3 +63,39 @@ assert wrinkle['scale'] == .5
 setter = next(c for c in dryer['number_controls'] if c['name'] == 'Delay Start')
 assert setter['command'] == 0x5D04 and setter['scale'] == .5 and 'feedback' not in setter
 print('Panel regression passed: 33 programme labels, inverse wire maps, five dryness labels, three delay fixtures in both packages')
+
+
+washer = profiles[1]
+time_fields = {f['name']: f for f in washer['numeric_fields']}
+assert not {'Remaining Time Hours', 'Remaining Time Minutes'} & time_fields.keys()
+remaining = time_fields['Time Remaining']
+assert (remaining['offset'], remaining['byte_count'], remaining['bit_count']) == (7, 2, 16)
+assert remaining['status_commands'] == [0x6D01, 0x7D01] and remaining['unit_of_measurement'] == 'min'
+assert remaining['filters'] == [{'lambda': 'return haier_appliance::washer_remaining_minutes(x);'}]
+# Attribute bytes returned by the WH1260F1. A changing wash count and dosing
+# levels on opposite sides of the meter block independently anchor its offsets.
+for prefix, count, detergent in [
+    ("15000e0100010500370e001e0a2100000000000000000002b8a9010303", 2593, 3),
+    ("11000e0007e00500100b00220a2500000000000000000002b8a9010503", 2597, 5),
+    ("15000e0100010500370b00230a2600000000000000000002b8a9010303", 2598, 3),
+]:
+    data = bytes.fromhex(prefix)
+    expected = {'Total Wash Cycles': count, 'Cycle Water': 0, 'Total Water': 0,
+                'Cycle Energy': 0, 'Total Energy': 1783.45, 'Detergent Quantity Level': detergent}
+    for name, value in expected.items():
+        field = time_fields[name]
+        assert field['status_commands'] == [0x6d01, 0x7d01]
+        start = field['offset']
+        raw = int.from_bytes(data[start:start + field['byte_count']], 'big')
+        assert math.isclose(raw * field.get('scale', 1) + field.get('add', 0), value)
+for name in ('Cycle Water', 'Total Water', 'Cycle Energy', 'Total Energy'):
+    field = time_fields[name]
+    assert field['disabled_by_default'] and field['entity_category'] == 'diagnostic'
+    assert field['device_class'] == ('water' if 'Water' in name else 'energy')
+for profile in profiles:
+    remote = next(f for f in profile['binary_fields'] if f['name'] == 'Remote Mode')
+    assert not remote.get('disabled_by_default') and not remote.get('entity_category')
+    assert profile['remote_mode_id'] == remote['id']
+    for kind in ('number_controls', 'switch_controls', 'select_controls'):
+        for control in profile[kind]:
+            assert control.get('requires_remote_to_start', False) == (control['name'] in ('Running', 'Run State'))

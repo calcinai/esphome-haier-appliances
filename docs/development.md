@@ -22,9 +22,9 @@ image_ota1.ram_2.r.bin
 image_ota2.ram_2.r.bin
 ```
 
-Only the UF2 is given to the installer/OTA sender. The `.bin` files are independent verification artifacts, not instructions to flash four files manually. Hash your new UF2; do not reuse the published v3.9 hash for a rebuild. Build timestamps/paths can change the output even with equivalent source.
+Only the UF2 is given to the installer/OTA sender. The `.bin` files are independent verification artifacts, not instructions to flash four files manually. Hash your new UF2; do not reuse the published v3.14 hash for a rebuild. Build timestamps/paths can change the output even with equivalent source.
 
-The committed [v3.9 package](../firmware/v3.9/) is the exact image tested on both appliances. Repository configuration changes only make the build path portable and explicitly pin the same framework version. A fresh compilation is checked offline; it is not automatically a new hardware-tested release.
+The committed [v3.14 package](../firmware/v3.14/) is the exact image tested on both appliances. CI runs the host tests, compiles the Realtek target and verifies both slots in the resulting UF2.
 
 ## Important fixes carried by this tree
 
@@ -70,10 +70,10 @@ After editing `phone-setup.html`, regenerate `captive_index.h` with `tools/gener
 Use encrypted native ESPHome OTA on TCP **8892**, authenticated with the same saved key as API. The wrapper checks the UF2 hash, package structure, target MAC, project name, UART connection and `Paused / idle` state before upload. Enter the key privately at its terminal prompt; it is never passed on the command line or written to a file.
 
 ```sh
-.venv-build/bin/python tools/ota.py firmware/v3.9/fpa-appliance-v3.9.uf2 \
-  --sha256 e168cf435179dcc6334f2b6fa1bb2e7de4dba644e4dd59cb05036ed2fced637c \
+.venv-build/bin/python tools/ota.py firmware/v3.14/fpa-appliance-v3.14.uf2 \
+  --sha256 61ad7775c1d19bbcc2bc93c722a582721f3a77d9b2f1bff1e7f8152e7fe79a8e \
   --host YOUR_DEVICE_ADDRESS --mac AA:BB:CC:DD:EE:FF
-# Repeat with --upload after preflight and while the appliance is idle.
+# After independently confirming the cycle ended, repeat with --cycle-finished --upload.
 ```
 
 The wrapper refuses unavailable/unknown running state; do not update during a cycle. Credentials and pairing survive OTA because the application slots are separate from KVS. No HTTP or plaintext fallback is used. Upload acceptance is not proof of a successful reboot: wait for API reconnection, verify project version, model and advancing valid-frame count. Retain the physical ROM recovery route and original backup.
